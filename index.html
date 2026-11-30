@@ -1527,11 +1527,11 @@
       </section>
       <section class="book-panel" aria-label="Completed books">
         <div class="book-panel-top"><div class="panel-header">Completed Books</div><span class="book-count" id="bookCount">0 BOOKS</span></div>
-        <form class="book-form" id="bookForm">
-          <input id="bookTitleInput" type="text" maxlength="160" placeholder="Book title" aria-label="Book title" required />
-          <input id="bookRatingInput" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="1–10" aria-label="Book rating from 1 to 10" required />
-          <button type="submit">Add book</button>
-        </form>
+        <div class="book-form" id="bookForm">
+          <input id="bookTitleInput" type="text" maxlength="160" placeholder="Book title" aria-label="Book title" />
+          <input id="bookRatingInput" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="1–10" aria-label="Book rating from 1 to 10" />
+          <button id="addBookButton" type="button">Add book</button>
+        </div>
         <div class="book-list" id="bookList" aria-live="polite"><div class="book-empty">Your completed reading will be recorded here.</div></div>
       </section>
       <button class="log-day" id="logDay" type="button">Confirm &amp; Log Day →</button>
@@ -2621,11 +2621,18 @@
         bookList.append(entry);
       });
     }
-    bookForm.addEventListener("submit",event => {
-      event.preventDefault();
+    function addCompletedBook() {
       const title = bookTitleInput.value.trim();
-      const rating = Number(bookRatingInput.value);
-      if (!title || !Number.isInteger(rating) || rating < 1 || rating > 10) return;
+      const ratingText = bookRatingInput.value.trim();
+      const rating = Number(ratingText);
+      if (!title) {
+        bookTitleInput.focus();
+        return;
+      }
+      if (!ratingText || !Number.isInteger(rating) || rating < 1 || rating > 10) {
+        bookRatingInput.focus();
+        return;
+      }
       completedBooks.push({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2,8),
         title,
@@ -2634,9 +2641,17 @@
       });
       saveCompletedBooks();
       renderCompletedBooks();
-      bookForm.reset();
+      bookTitleInput.value = "";
+      bookRatingInput.value = "";
       bookTitleInput.focus();
-    });
+    }
+    document.getElementById("addBookButton").addEventListener("click", addCompletedBook);
+    [bookTitleInput, bookRatingInput].forEach(input => input.addEventListener("keydown",event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addCompletedBook();
+      }
+    }));
     window.addEventListener("storage",event => {
       if (event.key === BOOKS_KEY || event.key === null) {
         try {
