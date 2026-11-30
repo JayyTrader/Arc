@@ -350,6 +350,10 @@
     .book-form #bookTitleInput { grid-column:1/-1; }
     .book-form #bookRatingInput { grid-column:1; text-align:center; padding:8px 4px; font:11px "IBM Plex Mono",monospace; }
     .book-form button { grid-column:2; min-width:0; min-height:38px; border:1px solid rgba(169,215,255,.3); background:rgba(70,115,155,.12); color:#cfe6fb; padding:0 10px; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+    .book-feedback { min-height:16px; padding:0 20px; color:#8da6bd; font:9px/1.5 "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; }
+    .book-feedback:empty { display:none; }
+    .book-feedback.error { color:#d59a9a; }
+    .book-feedback.success { color:#9dc9ad; }
     .book-list { display:flex; flex-direction:column; }
     .book-entry { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:13px 20px; border-bottom:1px solid rgba(174,204,231,.08); }
     .book-entry:last-child { border-bottom:0; }
@@ -1532,6 +1536,7 @@
           <input id="bookRatingInput" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="1–10" aria-label="Book rating from 1 to 10" />
           <button id="addBookButton" type="button">Add book</button>
         </div>
+        <div class="book-feedback" id="bookFeedback" role="status" aria-live="polite"></div>
         <div class="book-list" id="bookList" aria-live="polite"><div class="book-empty">Your completed reading will be recorded here.</div></div>
       </section>
       <button class="log-day" id="logDay" type="button">Confirm &amp; Log Day →</button>
@@ -2563,6 +2568,7 @@
     const bookRatingInput = document.getElementById("bookRatingInput");
     const bookList = document.getElementById("bookList");
     const bookCount = document.getElementById("bookCount");
+    const bookFeedback = document.getElementById("bookFeedback");
     let completedBooks = [];
     try {
       const storedBooks = JSON.parse(localStorage.getItem(BOOKS_KEY) || "[]");
@@ -2577,8 +2583,17 @@
       }));
     } catch (error) { console.warn("Could not load completed books.", error); }
     function saveCompletedBooks() {
-      try { localStorage.setItem(BOOKS_KEY, JSON.stringify(completedBooks)); }
-      catch (error) { console.warn("Could not save completed books in this browser.", error); }
+      try {
+        localStorage.setItem(BOOKS_KEY, JSON.stringify(completedBooks));
+        return true;
+      } catch (error) {
+        console.warn("Could not save completed books in this browser.", error);
+        return false;
+      }
+    }
+    function setBookFeedback(message, type) {
+      bookFeedback.textContent = message;
+      bookFeedback.className = "book-feedback" + (type ? " " + type : "");
     }
     function renderCompletedBooks() {
       bookList.replaceChildren();
@@ -2626,23 +2641,31 @@
       const ratingText = bookRatingInput.value.trim();
       const rating = Number(ratingText);
       if (!title) {
+        setBookFeedback("ENTER A BOOK TITLE.", "error");
         bookTitleInput.focus();
         return;
       }
       if (!ratingText || !Number.isInteger(rating) || rating < 1 || rating > 10) {
+        setBookFeedback("ENTER A WHOLE-NUMBER RATING FROM 1 TO 10.", "error");
         bookRatingInput.focus();
         return;
       }
-      completedBooks.push({
+      const book = {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2,8),
         title,
         rating,
         sortDate: new Date().toISOString()
-      });
-      saveCompletedBooks();
+      };
+      completedBooks.push(book);
+      if (!saveCompletedBooks()) {
+        completedBooks = completedBooks.filter(item => item.id !== book.id);
+        setBookFeedback("SAVE FAILED — CHECK THIS BROWSER'S STORAGE SETTINGS.", "error");
+        return;
+      }
       renderCompletedBooks();
       bookTitleInput.value = "";
       bookRatingInput.value = "";
+      setBookFeedback("BOOK ADDED · " + title.toUpperCase() + " · " + rating + "/10", "success");
       bookTitleInput.focus();
     }
     document.getElementById("addBookButton").addEventListener("click", addCompletedBook);
