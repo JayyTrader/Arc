@@ -2561,130 +2561,141 @@
     renderTasks();
     renderAverages();
 
-    // Completed book list is independent of daily task records and saves in this browser.
-    const BOOKS_KEY = "winterArcCompletedBooksV1";
-    const bookForm = document.getElementById("bookForm");
-    const bookTitleInput = document.getElementById("bookTitleInput");
-    const bookRatingInput = document.getElementById("bookRatingInput");
-    const bookList = document.getElementById("bookList");
-    const bookCount = document.getElementById("bookCount");
-    const bookFeedback = document.getElementById("bookFeedback");
-    let completedBooks = [];
-    try {
-      const storedBooks = JSON.parse(localStorage.getItem(BOOKS_KEY) || "[]");
-      if (Array.isArray(storedBooks)) completedBooks = storedBooks.filter(book =>
-        book && typeof book.id === "string" && typeof book.title === "string"
-      ).map(book => ({
-        id: book.id,
-        title: book.title,
-        rating: Number.isInteger(Number(book.rating)) && Number(book.rating) >= 1 && Number(book.rating) <= 10
-          ? Number(book.rating) : null,
-        sortDate: typeof book.date === "string" ? book.date : ""
-      }));
-    } catch (error) { console.warn("Could not load completed books.", error); }
-    function saveCompletedBooks() {
+  </script>
+  <script>
+    // Isolated Completed Books controller: independent of the dashboard script.
+    (() => {
+      const key = "winterArcCompletedBooksV1";
+      const titleInput = document.getElementById("bookTitleInput");
+      const ratingInput = document.getElementById("bookRatingInput");
+      const addButton = document.getElementById("addBookButton");
+      const list = document.getElementById("bookList");
+      const count = document.getElementById("bookCount");
+      const feedback = document.getElementById("bookFeedback");
+      if (!titleInput || !ratingInput || !addButton || !list || !count || !feedback) {
+        console.error("Completed Books could not initialize: required elements are missing.");
+        return;
+      }
+
+      let books = [];
       try {
-        localStorage.setItem(BOOKS_KEY, JSON.stringify(completedBooks));
-        return true;
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(saved)) {
+          books = saved.filter(book => book && typeof book.id === "string" && typeof book.title === "string")
+            .map(book => ({
+              id: book.id,
+              title: book.title,
+              rating: Number.isInteger(Number(book.rating)) && Number(book.rating) >= 1 && Number(book.rating) <= 10
+                ? Number(book.rating) : null,
+              sortDate: typeof book.sortDate === "string" ? book.sortDate : (typeof book.date === "string" ? book.date : "")
+            }));
+        }
       } catch (error) {
-        console.warn("Could not save completed books in this browser.", error);
-        return false;
+        feedback.textContent = "COULD NOT READ SAVED BOOKS FROM THIS BROWSER.";
+        feedback.className = "book-feedback error";
+        console.error("Completed Books load failed:", error);
       }
-    }
-    function setBookFeedback(message, type) {
-      bookFeedback.textContent = message;
-      bookFeedback.className = "book-feedback" + (type ? " " + type : "");
-    }
-    function renderCompletedBooks() {
-      bookList.replaceChildren();
-      completedBooks.sort((a,b) => (b.sortDate || "").localeCompare(a.sortDate || "") || b.id.localeCompare(a.id));
-      bookCount.textContent = completedBooks.length + (completedBooks.length === 1 ? " BOOK" : " BOOKS");
-      if (!completedBooks.length) {
-        const empty = document.createElement("div");
-        empty.className = "book-empty";
-        empty.textContent = "Your completed reading will be recorded here.";
-        bookList.append(empty);
-        return;
+
+      function message(text, type) {
+        feedback.textContent = text;
+        feedback.className = "book-feedback " + type;
       }
-      completedBooks.forEach(book => {
-        const entry = document.createElement("div");
-        entry.className = "book-entry";
-        const title = document.createElement("div");
-        title.className = "book-title";
-        title.textContent = book.title;
-        const rating = document.createElement("input");
-        rating.className = "book-rating-input";
-        rating.type = "number";
-        rating.min = "1";
-        rating.max = "10";
-        rating.step = "1";
-        rating.inputMode = "numeric";
-        rating.value = book.rating == null ? "" : String(book.rating);
-        rating.placeholder = "— / 10";
-        rating.setAttribute("aria-label","Rating for " + book.title + " from 1 to 10");
-        rating.addEventListener("change",() => {
-          const value = Number(rating.value);
-          if (!Number.isInteger(value) || value < 1 || value > 10) {
-            rating.value = book.rating == null ? "" : String(book.rating);
-            return;
-          }
-          book.rating = value;
-          saveCompletedBooks();
-          renderCompletedBooks();
+
+      function render() {
+        list.replaceChildren();
+        books.sort((a,b) => (b.sortDate || "").localeCompare(a.sortDate || "") || b.id.localeCompare(a.id));
+        count.textContent = books.length + (books.length === 1 ? " BOOK" : " BOOKS");
+        if (!books.length) {
+          const empty = document.createElement("div");
+          empty.className = "book-empty";
+          empty.textContent = "Your completed reading will be recorded here.";
+          list.append(empty);
+          return;
+        }
+        books.forEach(book => {
+          const row = document.createElement("div");
+          row.className = "book-entry";
+          const name = document.createElement("div");
+          name.className = "book-title";
+          name.textContent = book.title;
+          const score = document.createElement("input");
+          score.className = "book-rating-input";
+          score.type = "number";
+          score.min = "1";
+          score.max = "10";
+          score.step = "1";
+          score.value = book.rating == null ? "" : String(book.rating);
+          score.placeholder = "— / 10";
+          score.setAttribute("aria-label", "Rating for " + book.title);
+          score.addEventListener("change", () => {
+            const n = Number(score.value);
+            if (!Number.isInteger(n) || n < 1 || n > 10) {
+              message("RATING MUST BE A WHOLE NUMBER FROM 1 TO 10.", "error");
+              score.value = book.rating == null ? "" : String(book.rating);
+              return;
+            }
+            book.rating = n;
+            persist();
+            render();
+          });
+          row.append(name, score);
+          list.append(row);
         });
-        entry.append(title,rating);
-        bookList.append(entry);
-      });
-    }
-    function addCompletedBook() {
-      const title = bookTitleInput.value.trim();
-      const ratingText = bookRatingInput.value.trim();
-      const rating = Number(ratingText);
-      if (!title) {
-        setBookFeedback("ENTER A BOOK TITLE.", "error");
-        bookTitleInput.focus();
-        return;
       }
-      if (!ratingText || !Number.isInteger(rating) || rating < 1 || rating > 10) {
-        setBookFeedback("ENTER A WHOLE-NUMBER RATING FROM 1 TO 10.", "error");
-        bookRatingInput.focus();
-        return;
-      }
-      const book = {
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2,8),
-        title,
-        rating,
-        sortDate: new Date().toISOString()
-      };
-      completedBooks.push(book);
-      if (!saveCompletedBooks()) {
-        completedBooks = completedBooks.filter(item => item.id !== book.id);
-        setBookFeedback("SAVE FAILED — CHECK THIS BROWSER'S STORAGE SETTINGS.", "error");
-        return;
-      }
-      renderCompletedBooks();
-      bookTitleInput.value = "";
-      bookRatingInput.value = "";
-      setBookFeedback("BOOK ADDED · " + title.toUpperCase() + " · " + rating + "/10", "success");
-      bookTitleInput.focus();
-    }
-    document.getElementById("addBookButton").addEventListener("click", addCompletedBook);
-    [bookTitleInput, bookRatingInput].forEach(input => input.addEventListener("keydown",event => {
-      if (event.key === "Enter") {
-        event.preventDefault();
-        addCompletedBook();
-      }
-    }));
-    window.addEventListener("storage",event => {
-      if (event.key === BOOKS_KEY || event.key === null) {
+
+      function persist() {
         try {
-          const refreshed = JSON.parse(localStorage.getItem(BOOKS_KEY) || "[]");
-          if (Array.isArray(refreshed)) completedBooks = refreshed;
-          renderCompletedBooks();
-        } catch (error) { console.warn("Could not refresh completed books.", error); }
+          localStorage.setItem(key, JSON.stringify(books));
+          return true;
+        } catch (error) {
+          console.error("Completed Books save failed:", error);
+          message("SAVE FAILED — BROWSER STORAGE IS NOT AVAILABLE.", "error");
+          return false;
+        }
       }
-    });
-    renderCompletedBooks();
+
+      function addBook(event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        const title = titleInput.value.trim();
+        const rawRating = ratingInput.value.trim();
+        const rating = Number(rawRating);
+        if (!title) {
+          message("ENTER A BOOK TITLE.", "error");
+          titleInput.focus();
+          return;
+        }
+        if (!rawRating || !Number.isInteger(rating) || rating < 1 || rating > 10) {
+          message("ENTER A WHOLE-NUMBER RATING FROM 1 TO 10.", "error");
+          ratingInput.focus();
+          return;
+        }
+        const book = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2,8),
+          title,
+          rating,
+          sortDate: new Date().toISOString()
+        };
+        books.push(book);
+        if (!persist()) {
+          books = books.filter(item => item.id !== book.id);
+          return;
+        }
+        render();
+        titleInput.value = "";
+        ratingInput.value = "";
+        message("BOOK ADDED: " + title + " · " + rating + "/10", "success");
+        titleInput.focus();
+      }
+
+      addButton.addEventListener("click", addBook, true);
+      [titleInput, ratingInput].forEach(input => input.addEventListener("keydown", event => {
+        if (event.key === "Enter") addBook(event);
+      }));
+      render();
+    })();
   </script>
 </body>
 </html>
