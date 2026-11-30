@@ -359,7 +359,7 @@
     .book-entry:last-child { border-bottom:0; }
     .book-title { color:#dce8f4; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
     .book-rating { color:#a9d7ff; font:10px "IBM Plex Mono",monospace; letter-spacing:.08em; white-space:nowrap; }
-    .book-rating-input { width:74px; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); padding:8px; font:11px "IBM Plex Mono",monospace; color-scheme:dark; }
+    .book-rating-input { box-sizing:border-box; width:48px; min-width:48px; text-align:center; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); padding:6px 3px; font:11px "IBM Plex Mono",monospace; color-scheme:dark; }
     .book-remove { border:1px solid rgba(190,112,112,.35); background:transparent; color:#b98d8d; padding:7px 9px; font:9px "IBM Plex Mono",monospace; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
     .book-empty { padding:18px 20px; color:#6f8295; font:10px/1.6 "IBM Plex Mono",monospace; letter-spacing:.06em; }
     @media(max-width:650px) { .book-form { grid-template-columns:64px minmax(0,1fr); gap:8px; padding:14px 20px 16px; } .book-form button { min-height:38px; padding:0 8px; } .book-form input { height:38px; padding:8px 10px; } .book-form #bookRatingInput { padding:7px 2px; } }
