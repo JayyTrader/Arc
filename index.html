@@ -1429,6 +1429,9 @@
     .home-heading { margin:0; color:#e8f3ff; font-size:clamp(2.4rem,7vw,5.2rem); line-height:1; letter-spacing:-.07em; font-weight:500; }
     .home-intro { max-width:540px; margin:18px 0 0; color:#8295a8; font-size:14px; line-height:1.7; }
     .home-arc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px; margin-top:42px; }
+    .home-arc-grid { max-height:1200px; opacity:1; overflow:hidden; transition:max-height .38s ease,opacity .28s ease,margin-top .38s ease; }
+    body.arcs-collapsed .home-arc-grid { max-height:0; opacity:0; margin-top:0; pointer-events:none; }
+    @media(prefers-reduced-motion:reduce) { .home-arc-grid { transition:none; } }
     .home-arc-card { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; width:260px; max-width:100%; min-height:148px; padding:16px 18px; border:1px solid rgba(174,204,231,.24); border-radius:12px; background:linear-gradient(180deg,rgba(3,7,11,.08) 0%,rgba(3,7,11,.30) 38%,rgba(3,7,11,.90) 100%),url("./Stormy%20Monochrome%20Mountain%20Peaks.png") center 58% / cover no-repeat,#070a0f; color:#e8f3ff; text-align:left; cursor:pointer; transition:border-color .2s ease,transform .2s ease,filter .2s ease; }\n    .home-arc-card > span { position:relative; z-index:1; text-shadow:0 2px 12px rgba(0,0,0,.7); }
     .home-arc-card:hover,.home-arc-card:focus-visible { outline:none; border-color:rgba(169,215,255,.65); filter:brightness(1.12); transform:translateY(-2px); }
     .home-card-index { color:#70869b; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; }
@@ -1467,13 +1470,13 @@
         </div>
       </div>
       <nav class="home-nav" aria-label="Home navigation">
-        <button class="home-tab" type="button" aria-current="page">Arc's</button>
+        <button class="home-tab" id="toggleArcs" type="button" aria-current="page" aria-expanded="true" aria-controls="homeArcGrid">Arc's</button>
       </nav>
       <section class="home-content" aria-labelledby="homeHeading">
         <p class="home-kicker">The collection</p>
         <h1 class="home-heading" id="homeHeading">Arc's</h1>
         <p class="home-intro">Select an Arc to enter its dedicated system. More Arcs can be added here as they are built.</p>
-        <div class="home-arc-grid">
+        <div class="home-arc-grid" id="homeArcGrid">
           <button class="home-arc-card" id="openWinterArc" type="button">
             <span class="home-card-index">ARC / 01</span>
             <span class="home-card-title">Winter Arc</span>
@@ -1660,6 +1663,11 @@
       }, 1100);
     }
     openWinterArcButton.addEventListener("click", initializeWinterArc);
+    const toggleArcsButton = document.getElementById("toggleArcs");
+    toggleArcsButton.addEventListener("click", () => {
+      const collapsed = document.body.classList.toggle("arcs-collapsed");
+      toggleArcsButton.setAttribute("aria-expanded", String(!collapsed));
+    });
     const enterButton = document.getElementById("enterArc");
     const cursorGlow = document.getElementById("cursorGlow");
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
