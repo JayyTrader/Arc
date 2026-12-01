@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#070a0f" />
   <meta name="description" content="Winter Arc — a personal system for discipline, consistency, and progress." />
-  <title>Winter Arc</title>
+  <title>Arc | Protocol Hardline</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1636,10 +1636,17 @@
     <div class="boot-copy">Initializing Winter Arc</div>
   </div>
   <script>
+    function updateDocumentTitle() {
+      const inWinterArc = location.hash === "#winter-arc" || location.hash === "#dashboard";
+      document.title = inWinterArc ? "Winter Arc | Protocol Hardline" : "Arc | Protocol Hardline";
+    }
+    updateDocumentTitle();
+
     const openWinterArcButton = document.getElementById("openWinterArc");
     openWinterArcButton.addEventListener("click", () => {
       document.body.classList.add("arc-selected");
       history.replaceState(null, "", "#winter-arc");
+      updateDocumentTitle();
     });
     const enterButton = document.getElementById("enterArc");
     const cursorGlow = document.getElementById("cursorGlow");
@@ -1659,6 +1666,7 @@
       // Start the page transition immediately, behind the opaque boot screen.
       document.body.classList.add("initializing", "entered");
       history.replaceState(null, "", "#dashboard");
+      updateDocumentTitle();
       // The landing page and dashboard finish transitioning before boot is removed.
       window.setTimeout(() => {
         document.body.classList.remove("initializing");
@@ -1666,6 +1674,7 @@
     });
     window.addEventListener("hashchange", () => {
       if (location.hash !== "#dashboard") document.body.classList.remove("entered");
+      updateDocumentTitle();
     });
 
 
