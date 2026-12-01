@@ -1437,6 +1437,8 @@
     .home-card-open { margin-top:auto; padding-top:12px; color:#a9d7ff; font:8px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; }
     .home-footer { margin-top:auto; padding-top:50px; color:#4f6274; font:8px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; }
     body.arc-selected #arcHome { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .45s ease,visibility .45s ease; }
+    /* Prevent the legacy Winter Arc landing screen from flashing beneath the home fade. */
+    body.arc-selected .landing { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transition:none !important; }
     @media(max-width:600px) { .home-topline { align-items:flex-start; flex-direction:column; } .home-nav { margin-top:30px; } .home-arc-card { min-height:140px; } }
 
   </style>
