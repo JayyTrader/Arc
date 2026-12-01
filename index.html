@@ -355,9 +355,16 @@
     .book-feedback.error { color:#d59a9a; }
     .book-feedback.success { color:#9dc9ad; }
     .book-list { display:flex; flex-direction:column; }
-    .book-entry { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:13px 20px; border-bottom:1px solid rgba(174,204,231,.08); }
+    .book-entry { display:block; padding:12px 20px; border-bottom:1px solid rgba(174,204,231,.08); }
     .book-entry:last-child { border-bottom:0; }
-    .book-title { color:#dce8f4; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+    .book-entry-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; }
+    .book-title-toggle { min-width:0; padding:0; border:0; background:transparent; color:#dce8f4; font:500 13px/1.4 "Space Grotesk",sans-serif; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
+    .book-title-toggle::after { content:"  + NOTES"; color:#718da5; font:8px "IBM Plex Mono",monospace; letter-spacing:.08em; }
+    .book-title-toggle[aria-expanded="true"]::after { content:"  − CLOSE NOTES"; }
+    .book-notes { display:none; margin-top:11px; }
+    .book-notes.open { display:block; }
+    .book-notes textarea { box-sizing:border-box; display:block; width:100%; min-height:110px; resize:vertical; padding:10px 11px; border:1px solid rgba(169,215,255,.18); border-radius:0; background:#070c12; color:#dceeff; font:12px/1.6 "Space Grotesk",sans-serif; }
+    .book-notes-status { margin-top:5px; color:#718da5; font:8px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; }
     .book-rating { color:#a9d7ff; font:10px "IBM Plex Mono",monospace; letter-spacing:.08em; white-space:nowrap; }
     .book-rating-input { box-sizing:border-box; width:48px; min-width:48px; text-align:center; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); padding:6px 3px; font:11px "IBM Plex Mono",monospace; color-scheme:dark; }
     .book-remove { border:1px solid rgba(190,112,112,.35); background:transparent; color:#b98d8d; padding:7px 9px; font:9px "IBM Plex Mono",monospace; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
@@ -2587,7 +2594,8 @@
               title: book.title,
               rating: Number.isInteger(Number(book.rating)) && Number(book.rating) >= 1 && Number(book.rating) <= 10
                 ? Number(book.rating) : null,
-              sortDate: typeof book.sortDate === "string" ? book.sortDate : (typeof book.date === "string" ? book.date : "")
+              sortDate: typeof book.sortDate === "string" ? book.sortDate : (typeof book.date === "string" ? book.date : ""),
+              notes: typeof book.notes === "string" ? book.notes : ""
             }));
         }
       } catch (error) {
@@ -2613,11 +2621,17 @@
           return;
         }
         books.forEach(book => {
+          if (typeof book.notes !== "string") book.notes = "";
           const row = document.createElement("div");
           row.className = "book-entry";
-          const name = document.createElement("div");
-          name.className = "book-title";
+          const head = document.createElement("div");
+          head.className = "book-entry-head";
+          const name = document.createElement("button");
+          name.className = "book-title-toggle";
+          name.type = "button";
           name.textContent = book.title;
+          name.setAttribute("aria-expanded", "false");
+          name.setAttribute("aria-label", "Expand notes for " + book.title);
           const score = document.createElement("input");
           score.className = "book-rating-input";
           score.type = "number";
@@ -2636,9 +2650,33 @@
             }
             book.rating = n;
             persist();
-            render();
           });
-          row.append(name, score);
+          const notesWrap = document.createElement("div");
+          notesWrap.className = "book-notes";
+          const notes = document.createElement("textarea");
+          notes.value = book.notes;
+          notes.placeholder = "Your notes, highlights, takeaways, and thoughts about this book...";
+          notes.setAttribute("aria-label", "Notes for " + book.title);
+          const notesStatus = document.createElement("div");
+          notesStatus.className = "book-notes-status";
+          notesStatus.textContent = "NOTES SAVE AUTOMATICALLY";
+          notes.addEventListener("input", () => {
+            book.notes = notes.value;
+            if (persist()) {
+              notesStatus.textContent = "SAVED";
+            } else {
+              notesStatus.textContent = "SAVE FAILED";
+            }
+          });
+          notesWrap.append(notes, notesStatus);
+          name.addEventListener("click", () => {
+            const isOpen = notesWrap.classList.toggle("open");
+            name.setAttribute("aria-expanded", String(isOpen));
+            name.setAttribute("aria-label", (isOpen ? "Collapse notes for " : "Expand notes for ") + book.title);
+            if (isOpen) notes.focus();
+          });
+          head.append(name, score);
+          row.append(head, notesWrap);
           list.append(row);
         });
       }
