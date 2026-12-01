@@ -1614,13 +1614,17 @@
       { id: "investSystems", name: "Execute all investing systems", time: "Daily system execution" },
       { id: "review", name: "Complete end-of-day review", time: "Evening closeout" },
       { id: "mtpiUpdate", name: "Update All Systems", time: "DAILY SYSTEM UPDATE" },
-      { id: "endOfWeekReview", name: "End Of Week Review", time: "Sunday night review", repeatWeekday: 0 }
+      { id: "endOfWeekReview", name: "End Of Week Review", time: "Sunday night review", repeatWeekday: 0 },
+      { id: "endOfMonthReview", name: "End Of Month Review", time: "Monthly closeout", repeatMonthEnd: true },
+      { id: "endOfYearReview", name: "End Of Year Review", time: "Year-end review", repeatYearEnd: true }
     ];
     function tasksForDate(date) {
       return defaultTasks.filter(task => {
+        const [year, month, dayOfMonth] = date.split("-").map(Number);
+        if (task.repeatYearEnd) return month === 12 && dayOfMonth === 31;
+        if (task.repeatMonthEnd) return dayOfMonth === new Date(Date.UTC(year, month, 0)).getUTCDate();
         if (Number.isInteger(task.repeatWeekday)) {
-          const [year, month, day] = date.split("-").map(Number);
-          return new Date(Date.UTC(year, month - 1, day)).getUTCDay() === task.repeatWeekday;
+          return new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay() === task.repeatWeekday;
         }
         if (!task.repeatEveryDays) return true;
         const day = value => {
@@ -1721,7 +1725,7 @@
         copy.append(name, document.createElement("br"), time);
         const tag = document.createElement("span");
         tag.className = "task-tag";
-        tag.textContent = Number.isInteger(task.repeatWeekday) ? "Every Sunday" : (task.repeatEveryDays ? "Every 3 days" : "Daily");
+        tag.textContent = task.repeatYearEnd ? "Every December 31" : (task.repeatMonthEnd ? "Last day of every month" : (Number.isInteger(task.repeatWeekday) ? "Every Sunday" : (task.repeatEveryDays ? "Every 3 days" : "Daily")));
         row.append(check, copy, tag);
         dailyTasksEl.append(row);
       });
