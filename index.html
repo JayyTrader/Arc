@@ -1403,6 +1403,48 @@
 </style>
 </head>
 <body>
+
+  <main id="arcHome" aria-label="Arc home">
+    <div class="home-shell">
+      <div class="home-topline"><div class="home-brand">ARC SYSTEM</div><div>Personal Operating System / Home</div></div>
+      <div class="home-ticker" aria-label="Winter Arc performance ticker">
+        <div class="home-ticker-track">
+          <div class="home-ticker-set">
+            <span class="home-ticker-item">NUT <b data-mirror="tickerNutrition">—</b></span>
+            <span class="home-ticker-item">TRN <b data-mirror="tickerTraining">—</b></span>
+            <span class="home-ticker-item">W AVG <b data-mirror="weeklyAverage">—</b></span>
+            <span class="home-ticker-item">M AVG <b data-mirror="monthlyAverage">—</b></span>
+            <span class="home-ticker-item">Y AVG <b data-mirror="yearlyAverage">—</b></span>
+          </div>
+          <div class="home-ticker-set" aria-hidden="true">
+            <span class="home-ticker-item">NUT <b data-mirror="tickerNutrition">—</b></span>
+            <span class="home-ticker-item">TRN <b data-mirror="tickerTraining">—</b></span>
+            <span class="home-ticker-item">W AVG <b data-mirror="weeklyAverage">—</b></span>
+            <span class="home-ticker-item">M AVG <b data-mirror="monthlyAverage">—</b></span>
+            <span class="home-ticker-item">Y AVG <b data-mirror="yearlyAverage">—</b></span>
+          </div>
+        </div>
+      </div>
+      <nav class="home-nav" aria-label="Home navigation">
+        <button class="home-tab" type="button" aria-current="page">Arc's</button>
+      </nav>
+      <section class="home-content" aria-labelledby="homeHeading">
+        <p class="home-kicker">The collection</p>
+        <h1 class="home-heading" id="homeHeading">Arc's</h1>
+        <p class="home-intro">Select an Arc to enter its dedicated system. More Arcs can be added here as they are built.</p>
+        <div class="home-arc-grid">
+          <button class="home-arc-card" id="openWinterArc" type="button">
+            <span class="home-card-index">ARC / 01</span>
+            <span class="home-card-title">Winter Arc</span>
+            <span class="home-card-description">Discipline · Consistency · Progress</span>
+            <span class="home-card-open">Open Winter Arc&nbsp; →</span>
+          </button>
+        </div>
+      </section>
+      <footer class="home-footer">ARC SYSTEM · ALL SYSTEMS IN ONE PLACE</footer>
+    </div>
+  </main>
+
   <main class="landing" id="landing">
     <div class="atmosphere" aria-hidden="true"></div>
     <div class="particles" aria-hidden="true"></div>
@@ -1560,6 +1602,11 @@
     <div class="boot-copy">Initializing Winter Arc</div>
   </div>
   <script>
+    const openWinterArcButton = document.getElementById("openWinterArc");
+    openWinterArcButton.addEventListener("click", () => {
+      document.body.classList.add("arc-selected");
+      history.replaceState(null, "", "#winter-arc");
+    });
     const enterButton = document.getElementById("enterArc");
     const cursorGlow = document.getElementById("cursorGlow");
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
