@@ -1620,11 +1620,11 @@
     ];
     function tasksForDate(date) {
       return defaultTasks.filter(task => {
-        const [year, month, day] = date.split("-").map(Number);
-        if (task.repeatYearEnd) return month === 12 && day === 31;
-        if (task.repeatMonthEnd) return day === new Date(Date.UTC(year, month, 0)).getUTCDate();
+        const [year, month, dayOfMonth] = date.split("-").map(Number);
+        if (task.repeatYearEnd) return month === 12 && dayOfMonth === 31;
+        if (task.repeatMonthEnd) return dayOfMonth === new Date(Date.UTC(year, month, 0)).getUTCDate();
         if (Number.isInteger(task.repeatWeekday)) {
-          return new Date(Date.UTC(year, month - 1, day)).getUTCDay() === task.repeatWeekday;
+          return new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay() === task.repeatWeekday;
         }
         if (!task.repeatEveryDays) return true;
         const day = value => {
