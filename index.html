@@ -1648,11 +1648,16 @@
     updateDocumentTitle();
 
     const openWinterArcButton = document.getElementById("openWinterArc");
-    openWinterArcButton.addEventListener("click", () => {
-      document.body.classList.add("arc-selected");
-      history.replaceState(null, "", "#winter-arc");
+    function initializeWinterArc() {
+      // Hide the Systems home, run the boot sequence, and enter the dashboard directly.
+      document.body.classList.add("arc-selected", "initializing", "entered");
+      history.replaceState(null, "", "#dashboard");
       updateDocumentTitle();
-    });
+      window.setTimeout(() => {
+        document.body.classList.remove("initializing");
+      }, 1100);
+    }
+    openWinterArcButton.addEventListener("click", initializeWinterArc);
     const enterButton = document.getElementById("enterArc");
     const cursorGlow = document.getElementById("cursorGlow");
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
@@ -1668,14 +1673,7 @@
     }
     enterButton.addEventListener("click", (event) => {
       event.preventDefault();
-      // Start the page transition immediately, behind the opaque boot screen.
-      document.body.classList.add("initializing", "entered");
-      history.replaceState(null, "", "#dashboard");
-      updateDocumentTitle();
-      // The landing page and dashboard finish transitioning before boot is removed.
-      window.setTimeout(() => {
-        document.body.classList.remove("initializing");
-      }, 1100);
+      initializeWinterArc();
     });
     window.addEventListener("hashchange", () => {
       if (location.hash !== "#dashboard") document.body.classList.remove("entered");
