@@ -1425,7 +1425,7 @@
     .home-tab[aria-current="page"]::before { color:#8edcff; opacity:1; }
     .home-tab:hover { color:#f0f8ff; background:rgba(116,177,210,.10); }
     .home-tab:focus-visible { outline:2px solid rgba(142,220,255,.75); outline-offset:3px; }
-    .home-content { padding:clamp(48px,8vh,86px) 0 48px; }
+    .home-content { padding:clamp(28px,4vh,42px) 0 48px; }
     .home-kicker { margin:0 0 12px; color:#74899d; font:9px "IBM Plex Mono",monospace; letter-spacing:.2em; text-transform:uppercase; }
     .home-heading { margin:0; color:#e8f3ff; font-size:clamp(2.4rem,7vw,5.2rem); line-height:1; letter-spacing:-.07em; font-weight:500; }
     .home-intro { max-width:540px; margin:18px 0 0; color:#8295a8; font-size:14px; line-height:1.7; }
@@ -1451,6 +1451,7 @@
     .home-arc-card:hover,.home-arc-card:focus-visible { outline:none; border-color:rgba(169,215,255,.65); filter:brightness(1.12); transform:translateY(-2px); }
     .home-card-index { color:#70869b; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; }
     .home-card-title { margin:10px 0 5px; color:#e4f1fc; font-size:19px; font-weight:500; letter-spacing:-.04em; }
+    .home-card-year { display:inline-block; margin-left:5px; color:#9bbbd0; font:8px "IBM Plex Mono",monospace; letter-spacing:.12em; vertical-align:middle; }
     .home-card-description { color:#8295a8; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
     .home-card-open { margin-top:auto; padding-top:12px; color:#a9d7ff; font:8px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; }
     .home-footer { margin-top:auto; padding-top:50px; color:#4f6274; font:8px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; }
@@ -1510,7 +1511,7 @@
         <div class="home-arc-grid" id="homeArcGrid">
           <button class="home-arc-card" id="openWinterArc" type="button">
             <span class="home-card-index">ARC / 01</span>
-            <span class="home-card-title">Winter Arc</span>
+            <span class="home-card-title">Winter Arc <span class="home-card-year">/ YEAR ONE</span></span>
             <span class="home-card-description">Discipline · Consistency · Progress</span>
             <span class="home-card-open">Open Winter Arc&nbsp; →</span>
           </button>
