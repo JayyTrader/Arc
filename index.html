@@ -1613,10 +1613,15 @@
       { id: "spending", name: "Update spending tracker", time: "Daily finance check" },
       { id: "investSystems", name: "Execute all investing systems", time: "Daily system execution" },
       { id: "review", name: "Complete end-of-day review", time: "Evening closeout" },
-      { id: "mtpiUpdate", name: "Update All Systems", time: "DAILY SYSTEM UPDATE" }
+      { id: "mtpiUpdate", name: "Update All Systems", time: "DAILY SYSTEM UPDATE" },
+      { id: "endOfWeekReview", name: "End Of Week Review", time: "Sunday night review", repeatWeekday: 0 }
     ];
     function tasksForDate(date) {
       return defaultTasks.filter(task => {
+        if (Number.isInteger(task.repeatWeekday)) {
+          const [year, month, day] = date.split("-").map(Number);
+          return new Date(Date.UTC(year, month - 1, day)).getUTCDay() === task.repeatWeekday;
+        }
         if (!task.repeatEveryDays) return true;
         const day = value => {
           const [y,m,d] = value.split("-").map(Number);
@@ -1716,7 +1721,7 @@
         copy.append(name, document.createElement("br"), time);
         const tag = document.createElement("span");
         tag.className = "task-tag";
-        tag.textContent = task.repeatEveryDays ? "Every 3 days" : "Daily";
+        tag.textContent = Number.isInteger(task.repeatWeekday) ? "Every Sunday" : (task.repeatEveryDays ? "Every 3 days" : "Daily");
         row.append(check, copy, tag);
         dailyTasksEl.append(row);
       });
