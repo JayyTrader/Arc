@@ -1668,6 +1668,68 @@
       if (location.hash !== "#dashboard") document.body.classList.remove("entered");
     });
 
+
+    // Shared Arc performance registry. Each Arc registers its own daily-record source.
+    // Pool underlying observations across Arcs; never average already-averaged Arc scores.
+    const ARC_GLOBAL_SOURCES = [
+      { id:"winter-arc", storageKey:"winterArcDailyTasksV1", trainingStart:"2026-11-12", trainingWeekdays:[0,4] }
+    ];
+    function readArcGlobalRecords() {
+      return ARC_GLOBAL_SOURCES.map(source => {
+        let records = {};
+        try {
+          const parsed = JSON.parse(localStorage.getItem(source.storageKey) || "{}");
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) records = parsed;
+        } catch (error) { console.warn("Could not read global metrics for " + source.id, error); }
+        return { ...source, records };
+      });
+    }
+    function globalMetricRatings(sources) {
+      return sources.flatMap(source => Object.entries(source.records)
+        .filter(([date,record]) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && record &&
+          record.rating !== null && record.rating !== "" &&
+          Number.isInteger(Number(record.rating)) && Number(record.rating) >= 1 && Number(record.rating) <= 10)
+        .map(([date,record]) => ({date,value:Number(record.rating),sourceId:source.id})));
+    }
+    function globalMetricNutrition(sources,todayKey) {
+      let followed=0, expected=0;
+      sources.forEach(source => {
+        const dates=Object.keys(source.records).filter(date => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+          Object.prototype.hasOwnProperty.call(source.records[date] || {},"nutritionFollowed") && date<=todayKey).sort();
+        if (!dates.length) return;
+        const start=new Date(dates[0]+"T12:00:00"), end=new Date(todayKey+"T12:00:00");
+        expected+=Math.max(0,Math.round((end-start)/86400000)+1);
+        followed+=Object.keys(source.records).filter(date => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+          date>=dates[0] && date<=todayKey && source.records[date] && source.records[date].nutritionFollowed).length;
+      });
+      return expected ? Math.round(followed/expected*100)+"%" : "—";
+    }
+    function globalMetricTraining(sources,todayKey) {
+      let completed=0, scheduled=0;
+      sources.forEach(source => {
+        if (!source.trainingStart || todayKey<source.trainingStart) return;
+        const start=new Date(source.trainingStart+"T12:00:00"), end=new Date(todayKey+"T12:00:00");
+        for(let day=new Date(start);day<=end;day.setDate(day.getDate()+1)) {
+          if(!source.trainingWeekdays.includes(day.getDay())) continue;
+          scheduled++;
+          const record=source.records[localDateString(day)] || {};
+          if(record.workoutDone || (Array.isArray(record.workouts) && record.workouts.length>0)) completed++;
+        }
+      });
+      return scheduled ? Math.round(completed/scheduled*100)+"%" : "—";
+    }
+    function publishArcGlobalMetrics() {
+      const sources=readArcGlobalRecords(), ratings=globalMetricRatings(sources), todayKey=localDateString();
+      const payload={nutrition:globalMetricNutrition(sources,todayKey),training:globalMetricTraining(sources,todayKey),ratings,updatedAt:new Date().toISOString()};
+      try { localStorage.setItem("arcGlobalMetricsV1",JSON.stringify(payload)); }
+      catch(error) { console.warn("Could not cache global Arc metrics.",error); }
+      const set=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value;};
+      set("tickerNutrition",payload.nutrition);
+      set("tickerTraining",payload.training);
+      document.querySelectorAll("[data-mirror]").forEach(node=>{const source=document.getElementById(node.dataset.mirror);if(source)node.textContent=source.textContent;});
+      return payload;
+    }
+
     // Daily task records are stored locally by date; history is never reset.
     const TASK_STORAGE_KEY = "winterArcDailyTasksV1";
     const taskDate = document.getElementById("taskDate");
@@ -2026,48 +2088,7 @@
       dashboard.classList.toggle("financial-background", activeSector === "financial");
       // Moving ticker shows cumulative adherence from the first recorded entry through today.
       const todayKey = localDateString();
-      const datedRecords = Object.keys(taskData)
-        .filter(key => /^\d{4}-\d{2}-\d{2}$/.test(key) && key <= todayKey)
-        .sort();
-      const nutritionDates = datedRecords.filter(key =>
-        Object.prototype.hasOwnProperty.call(taskData[key] || {}, "nutritionFollowed")
-      );
-      let lifetimeNutrition = "—";
-      if (nutritionDates.length) {
-        const start = dateFromKey(nutritionDates[0]);
-        const end = dateFromKey(todayKey);
-        const totalDays = Math.max(0, Math.round((end - start) / 86400000) + 1);
-        const followedDays = datedRecords.filter(key =>
-          key >= nutritionDates[0] && Boolean(taskData[key] && taskData[key].nutritionFollowed)
-        ).length;
-        lifetimeNutrition = Math.round(followedDays / totalDays * 100) + "%";
-      }
-      // Training adherence begins with the first training week: Thursday, Nov 12, 2026.
-      // Count only scheduled Sunday/Thursday sessions that have occurred; future sessions
-      // do not enter the denominator until their scheduled date arrives.
-      const trainingStart = "2026-11-12";
-      let lifetimeTraining = "—";
-      if (todayKey >= trainingStart) {
-        const start = dateFromKey(trainingStart);
-        const end = dateFromKey(todayKey);
-        let scheduled = 0;
-        let completed = 0;
-        for (let day = new Date(start); day <= end; day.setDate(day.getDate() + 1)) {
-          if (day.getDay() !== 0 && day.getDay() !== 4) continue;
-          scheduled++;
-          const record = taskData[localDateString(day)] || {};
-          if (record.workoutDone || (Array.isArray(record.workouts) && record.workouts.length > 0)) completed++;
-        }
-        if (scheduled) lifetimeTraining = Math.round(completed / scheduled * 100) + "%";
-      }
-      const tickerNutrition = document.getElementById("tickerNutrition");
-      const tickerTraining = document.getElementById("tickerTraining");
-      if (tickerNutrition) tickerNutrition.textContent = lifetimeNutrition;
-      if (tickerTraining) tickerTraining.textContent = lifetimeTraining;
-      document.querySelectorAll("[data-mirror]").forEach(node => {
-        const source = document.getElementById(node.dataset.mirror);
-        if (source) node.textContent = source.textContent;
-      });
+      publishArcGlobalMetrics();
 
       const physical = sectorProgress("physical");
       const financial = sectorProgress("financial");
@@ -2593,31 +2614,25 @@
       return result;
     }
     function renderAverages() {
-      const selectedDate = dateFromKey(taskDate.value || localDateString());
-      const selectedWeek = weekBounds(selectedDate);
-      const selectedMonth = taskDate.value.slice(0,7);
-      const selectedYear = taskDate.value.slice(0,4);
-      const ratings = validDailyRatings();
-      const weeks = weeklyScores(ratings);
-      const months = monthlyScores(weeks);
-      const currentWeek = weeks.get(selectedWeek.startKey);
-      const currentMonth = months.get(selectedMonth);
-      const yearValues = [...months.entries()]
-        .filter(([month]) => month.startsWith(selectedYear))
-        .map(([,entry]) => entry.average);
-      const currentYearAverage = mean(yearValues);
-      document.getElementById("weeklyAverage").textContent = currentWeek ? currentWeek.average.toFixed(1)+"/10" : "—";
-      document.getElementById("monthlyAverage").textContent = currentMonth ? currentMonth.average.toFixed(1)+"/10" : "—";
-      document.getElementById("yearlyAverage").textContent = currentYearAverage === null ? "—" : currentYearAverage.toFixed(1)+"/10";
-      document.querySelectorAll("[data-mirror]").forEach(node => {
-        const source = document.getElementById(node.dataset.mirror);
-        if (source) node.textContent = source.textContent;
-      });
-      document.getElementById("weeklyCount").textContent = currentWeek ? currentWeek.count + (currentWeek.count === 1 ? " DAILY RATING" : " DAILY RATINGS") : "NO RATINGS THIS WEEK";
-      document.getElementById("monthlyCount").textContent = currentMonth ? currentMonth.count + (currentMonth.count === 1 ? " WEEK SCORE" : " WEEK SCORES") : "NO WEEK SCORES THIS MONTH";
-      document.getElementById("yearlyCount").textContent = yearValues.length + (yearValues.length === 1 ? " MONTH SCORE" : " MONTH SCORES");
-    }
-    dailyRating.addEventListener("change",() => {
+      const selectedDate=dateFromKey(taskDate.value || localDateString());
+      const selectedWeek=weekBounds(selectedDate);
+      const selectedMonth=taskDate.value.slice(0,7);
+      const selectedYear=taskDate.value.slice(0,4);
+      const global=publishArcGlobalMetrics();
+      const weeks=weeklyScores(global.ratings);
+      const months=monthlyScores(weeks);
+      const currentWeek=weeks.get(selectedWeek.startKey);
+      const currentMonth=months.get(selectedMonth);
+      const yearValues=[...months.entries()].filter(([month])=>month.startsWith(selectedYear)).map(([,entry])=>entry.average);
+      const currentYearAverage=mean(yearValues);
+      document.getElementById("weeklyAverage").textContent=currentWeek?currentWeek.average.toFixed(1)+"/10":"—";
+      document.getElementById("monthlyAverage").textContent=currentMonth?currentMonth.average.toFixed(1)+"/10":"—";
+      document.getElementById("yearlyAverage").textContent=currentYearAverage===null?"—":currentYearAverage.toFixed(1)+"/10";
+      document.querySelectorAll("[data-mirror]").forEach(node=>{const source=document.getElementById(node.dataset.mirror);if(source)node.textContent=source.textContent;});
+      document.getElementById("weeklyCount").textContent=currentWeek?currentWeek.count+(currentWeek.count===1?" DAILY RATING":" DAILY RATINGS"):"NO RATINGS THIS WEEK";
+      document.getElementById("monthlyCount").textContent=currentMonth?currentMonth.count+(currentMonth.count===1?" WEEK SCORE":" WEEK SCORES"):"NO WEEK SCORES THIS MONTH";
+      document.getElementById("yearlyCount").textContent=yearValues.length+(yearValues.length===1?" MONTH SCORE":" MONTH SCORES");
+    }    dailyRating.addEventListener("change",() => {
       const value = dailyRating.value.trim();
       const record = recordFor(taskDate.value);
       if (value === "") delete record.rating;
