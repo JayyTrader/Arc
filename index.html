@@ -1700,7 +1700,7 @@
     }
     function globalMetricRatings(sources) {
       return sources.flatMap(source => Object.entries(source.records)
-        .filter(([date,record]) => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) && record &&
+        .filter(([date,record]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && record &&
           record.rating !== null && record.rating !== "" &&
           Number.isInteger(Number(record.rating)) && Number(record.rating) >= 1 && Number(record.rating) <= 10)
         .map(([date,record]) => ({date,value:Number(record.rating),sourceId:source.id})));
@@ -1708,12 +1708,12 @@
     function globalMetricNutrition(sources,todayKey) {
       let followed=0, expected=0;
       sources.forEach(source => {
-        const dates=Object.keys(source.records).filter(date => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+        const dates=Object.keys(source.records).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
           Object.prototype.hasOwnProperty.call(source.records[date] || {},"nutritionFollowed") && date<=todayKey).sort();
         if (!dates.length) return;
         const start=new Date(dates[0]+"T12:00:00"), end=new Date(todayKey+"T12:00:00");
         expected+=Math.max(0,Math.round((end-start)/86400000)+1);
-        followed+=Object.keys(source.records).filter(date => /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+        followed+=Object.keys(source.records).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
           date>=dates[0] && date<=todayKey && source.records[date] && source.records[date].nutritionFollowed).length;
       });
       return expected ? Math.round(followed/expected*100)+"%" : "—";
