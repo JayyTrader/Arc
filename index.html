@@ -364,6 +364,18 @@
     .book-notes { display:none; margin-top:11px; }
     .book-notes.open { display:block; }
     .book-notes textarea { box-sizing:border-box; display:block; width:100%; min-height:110px; resize:vertical; padding:10px 11px; border:1px solid rgba(169,215,255,.18); border-radius:0; background:#070c12; color:#dceeff; font:12px/1.6 "Space Grotesk",sans-serif; }
+    .book-notes-overlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:clamp(14px,4vw,48px); background:rgba(1,4,8,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); opacity:0; visibility:hidden; transition:opacity .22s ease,visibility .22s ease; }
+    .book-notes-overlay.open { opacity:1; visibility:visible; }
+    .book-notes-dialog { display:flex; flex-direction:column; width:min(100%,1040px); height:min(86vh,820px); padding:clamp(18px,3vw,34px); border:1px solid rgba(144,197,229,.24); border-radius:14px; background:linear-gradient(145deg,rgba(12,23,34,.98),rgba(4,9,15,.98)); box-shadow:0 30px 100px rgba(0,0,0,.55),inset 0 1px 0 rgba(220,240,255,.05); transform:translateY(12px) scale(.99); transition:transform .22s ease; }
+    .book-notes-overlay.open .book-notes-dialog { transform:translateY(0) scale(1); }
+    .book-notes-dialog-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding-bottom:18px; border-bottom:1px solid rgba(151,190,218,.14); }
+    .book-notes-dialog-kicker { color:#80b9d6; font:8px "IBM Plex Mono",monospace; letter-spacing:.2em; text-transform:uppercase; }
+    .book-notes-dialog-title { margin:7px 0 0; color:#e4f0fa; font:500 clamp(18px,3vw,26px) "Space Grotesk",sans-serif; }
+    .book-notes-close { flex:0 0 auto; border:1px solid rgba(151,190,218,.2); border-radius:7px; background:rgba(130,180,210,.08); color:#cfe6f7; padding:9px 13px; font:8px "IBM Plex Mono",monospace; letter-spacing:.12em; cursor:pointer; }
+    .book-notes-dialog textarea { box-sizing:border-box; flex:1; width:100%; min-height:0; margin-top:18px; resize:none; padding:18px; border:1px solid rgba(169,215,255,.18); border-radius:8px; outline:none; background:rgba(2,7,12,.72); color:#dceeff; font:14px/1.8 "Space Grotesk",sans-serif; }
+    .book-notes-dialog textarea:focus { border-color:rgba(130,205,255,.48); }
+    .book-notes-dialog-foot { display:flex; justify-content:space-between; gap:12px; padding-top:12px; color:#718da5; font:8px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    @media(max-width:600px) { .book-notes-dialog { height:92vh; padding:16px; } .book-notes-dialog textarea { padding:13px; font-size:13px; } }
     .book-notes-status { margin-top:5px; color:#718da5; font:8px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; }
     .book-rating { color:#a9d7ff; font:10px "IBM Plex Mono",monospace; letter-spacing:.08em; white-space:nowrap; }
     .book-rating-input { box-sizing:border-box; width:48px; min-width:48px; text-align:center; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); padding:6px 3px; font:11px "IBM Plex Mono",monospace; color-scheme:dark; }
@@ -2768,6 +2780,60 @@
         feedback.className = "book-feedback " + type;
       }
 
+      function openBookNotes(book) {
+        const overlay = document.createElement("div");
+        overlay.className = "book-notes-overlay";
+        const dialog = document.createElement("section");
+        dialog.className = "book-notes-dialog";
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        dialog.setAttribute("aria-label", "Notes for " + book.title);
+        const header = document.createElement("div");
+        header.className = "book-notes-dialog-head";
+        const heading = document.createElement("div");
+        const kicker = document.createElement("div");
+        kicker.className = "book-notes-dialog-kicker";
+        kicker.textContent = "Reading notes / personal knowledge";
+        const title = document.createElement("h2");
+        title.className = "book-notes-dialog-title";
+        title.textContent = book.title;
+        heading.append(kicker, title);
+        const close = document.createElement("button");
+        close.className = "book-notes-close";
+        close.type = "button";
+        close.textContent = "CLOSE  ✕";
+        header.append(heading, close);
+        const editor = document.createElement("textarea");
+        editor.value = book.notes || "";
+        editor.placeholder = "Capture your notes, highlights, key ideas, and takeaways...";
+        editor.setAttribute("aria-label", "Expanded notes for " + book.title);
+        const footer = document.createElement("div");
+        footer.className = "book-notes-dialog-foot";
+        const status = document.createElement("span");
+        status.textContent = "SAVES AUTOMATICALLY";
+        const countText = document.createElement("span");
+        countText.textContent = editor.value.length + " CHARACTERS";
+        footer.append(status, countText);
+        dialog.append(header, editor, footer);
+        overlay.append(dialog);
+        document.body.append(overlay);
+        const closeModal = () => {
+          overlay.classList.remove("open");
+          document.removeEventListener("keydown", onKeyDown);
+          window.setTimeout(() => overlay.remove(), 240);
+        };
+        const onKeyDown = event => { if (event.key === "Escape") closeModal(); };
+        editor.addEventListener("input", () => {
+          book.notes = editor.value;
+          countText.textContent = editor.value.length + " CHARACTERS";
+          status.textContent = persist() ? "SAVED" : "SAVE FAILED";
+        });
+        close.addEventListener("click", closeModal);
+        overlay.addEventListener("click", event => { if (event.target === overlay) closeModal(); });
+        document.addEventListener("keydown", onKeyDown);
+        requestAnimationFrame(() => { overlay.classList.add("open"); editor.focus(); });
+      }
+
       function render() {
         list.replaceChildren();
         books.sort((a,b) => (b.sortDate || "").localeCompare(a.sortDate || "") || b.id.localeCompare(a.id));
@@ -2829,10 +2895,8 @@
           });
           notesWrap.append(notes, notesStatus);
           name.addEventListener("click", () => {
-            const isOpen = notesWrap.classList.toggle("open");
-            name.setAttribute("aria-expanded", String(isOpen));
-            name.setAttribute("aria-label", (isOpen ? "Collapse notes for " : "Expand notes for ") + book.title);
-            if (isOpen) notes.focus();
+            openBookNotes(book);
+            name.setAttribute("aria-expanded", "true");
           });
           head.append(name, score);
           row.append(head, notesWrap);
