@@ -2116,14 +2116,25 @@
       "Step 4 — Invest 20% of income and direct the remaining capital to the vehicle fund",
       "Step 5 — Invest 20% of income and direct the remaining capital to home improvements",
       "Step 6 — Sell the current house and purchase a new house",
-      "Step 7 — Continue investing 20% of income while paying off the mortgage",
-      "Step 8 — Become completely debt-free"
+      "Step 7 — All remaining capital allocated into portfolio"
     ];
     function readFinancialLadder() {
       try { return JSON.parse(localStorage.getItem(FINANCIAL_LADDER_KEY) || "{}"); }
       catch { return {}; }
     }
     let financialLadderProgress = readFinancialLadder();
+    // Preserve Step 7 completion under its new label and discard the removed Step 8.
+    if (Object.prototype.hasOwnProperty.call(financialLadderProgress,"Step 7 — Continue investing 20% of income while paying off the mortgage")) {
+      if (!Object.prototype.hasOwnProperty.call(financialLadderProgress,"Step 7 — All remaining capital allocated into portfolio")) {
+        financialLadderProgress["Step 7 — All remaining capital allocated into portfolio"] = financialLadderProgress["Step 7 — Continue investing 20% of income while paying off the mortgage"];
+      }
+      delete financialLadderProgress["Step 7 — Continue investing 20% of income while paying off the mortgage"];
+      delete financialLadderProgress["Step 8 — Become completely debt-free"];
+      saveFinancialLadder();
+    } else if (Object.prototype.hasOwnProperty.call(financialLadderProgress,"Step 8 — Become completely debt-free")) {
+      delete financialLadderProgress["Step 8 — Become completely debt-free"];
+      saveFinancialLadder();
+    }
     function saveFinancialLadder() {
       try { localStorage.setItem(FINANCIAL_LADDER_KEY,JSON.stringify(financialLadderProgress)); }
       catch (error) { console.warn("Could not save Financial Freedom Ladder progress.",error); }
