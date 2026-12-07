@@ -1447,14 +1447,13 @@
     .three-year-kicker { color:#80b9d6; font:7px "IBM Plex Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
     .three-year-title { margin:5px 0 0; color:#e4f0fa; font:500 16px "Space Grotesk",sans-serif; letter-spacing:-.035em; }
     .three-year-period { color:#657d91; font:7px "IBM Plex Mono",monospace; letter-spacing:.12em; white-space:nowrap; }
-    .three-year-goals { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; }
+    .three-year-goals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; }
     .three-year-goal { min-height:54px; padding:2px 10px 0; border-left:1px solid rgba(151,190,218,.12); }
     .three-year-goal:first-child { padding-left:0; border-left:0; }
     .three-year-number { color:#6c9ab7; font:7px "IBM Plex Mono",monospace; letter-spacing:.1em; }
     .three-year-label { margin-top:7px; color:#d5e2ed; font:500 10px/1.35 "Space Grotesk",sans-serif; letter-spacing:-.01em; }
-    .three-year-goal:last-child .three-year-label { max-width:100px; }
-    @media(max-width:850px) { .home-command-row { align-items:flex-start; gap:14px; } .three-year-plan { flex-basis:560px; width:calc(100% - 110px); } .three-year-goals { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:12px; } .three-year-goal:nth-child(4) { padding-left:0; border-left:0; } }
-    @media(max-width:600px) { .home-command-row { align-items:stretch; flex-direction:column; gap:16px; } .home-nav { align-self:flex-start; } .three-year-plan { flex:none; width:100%; margin:0; padding:16px; } .three-year-heading { align-items:flex-start; flex-direction:column; gap:6px; } .three-year-goals { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:14px; } .three-year-goal:nth-child(3),.three-year-goal:nth-child(5) { padding-left:0; border-left:0; } .three-year-goal:nth-child(4) { padding-left:10px; border-left:1px solid rgba(151,190,218,.12); } .three-year-label { font-size:11px; } }
+        @media(max-width:850px) { .home-command-row { align-items:flex-start; gap:14px; } .three-year-plan { flex-basis:560px; width:calc(100% - 110px); } .three-year-goals { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:12px; } .three-year-goal:nth-child(3) { padding-left:0; border-left:0; } }
+    @media(max-width:600px) { .home-command-row { align-items:stretch; flex-direction:column; gap:16px; } .home-nav { align-self:flex-start; } .three-year-plan { flex:none; width:100%; margin:0; padding:16px; } .three-year-heading { align-items:flex-start; flex-direction:column; gap:6px; } .three-year-goals { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:14px; } .three-year-goal:nth-child(3) { padding-left:0; border-left:0; } .three-year-goal:nth-child(4) { padding-left:10px; border-left:1px solid rgba(151,190,218,.12); } .three-year-label { font-size:11px; } }
     .home-arc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px; margin-top:42px; }
     .home-arc-grid { max-height:1200px; opacity:1; overflow:hidden; transition:max-height .38s ease,opacity .28s ease,margin-top .38s ease; }
     body.arcs-collapsed .home-arc-grid { max-height:0; opacity:0; margin-top:0; pointer-events:none; }
@@ -1504,14 +1503,13 @@
         <section class="three-year-plan" aria-labelledby="threeYearTitle">
           <div class="three-year-heading">
             <div><div class="three-year-kicker">Three-year progression / personal standard</div><h2 class="three-year-title" id="threeYearTitle">The Ascension</h2></div>
-            <div class="three-year-period">FIVE OUTCOMES · ONE DIRECTION</div>
+            <div class="three-year-period">FOUR OUTCOMES · ONE DIRECTION</div>
           </div>
           <div class="three-year-goals">
             <div class="three-year-goal"><div class="three-year-number">01 / MIND</div><div class="three-year-label">Become an Investing Master</div></div>
             <div class="three-year-goal"><div class="three-year-number">02 / FREEDOM</div><div class="three-year-label">Eliminate All Non-Mortgage Debt</div></div>
             <div class="three-year-goal"><div class="three-year-number">03 / WEALTH</div><div class="three-year-label">Build a $100K Net Worth</div></div>
             <div class="three-year-goal"><div class="three-year-number">04 / PHYSIQUE</div><div class="three-year-label">Reach 170 lb at 10% Body Fat</div></div>
-            <div class="three-year-goal"><div class="three-year-number">05 / ENDURANCE</div><div class="three-year-label">Complete a Marathon</div></div>
           </div>
         </section>
       </div>
