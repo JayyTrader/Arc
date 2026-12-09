@@ -1891,8 +1891,8 @@
         return;
       }
       const values=recent.map(([,record])=>Number(record.weight));
-      const latest=values[values.length-1], first=values[0], change=latest-first;
-      weightSummary.textContent="LATEST  "+latest.toFixed(1)+" LB   ·   "+(change>0?"+":"")+change.toFixed(1)+" LB SINCE FIRST ENTRY";
+      const latest=values[values.length-1], first=Number(entries[0][1].weight), change=latest-first;
+      weightSummary.textContent="LATEST  "+latest.toFixed(1)+" LB   ·   "+(change>0?"+":"")+change.toFixed(1)+" LB SINCE FIRST RECORDED WEIGH-IN";
       const min=Math.min(...values), max=Math.max(...values), range=Math.max(max-min,1);
       const points=values.map((value,index)=>[recent.length===1?160:8+index*304/(recent.length-1),8+(max-value)/range*66]);
       const ns="http://www.w3.org/2000/svg", line=document.createElementNS(ns,"polyline");
@@ -1901,7 +1901,7 @@
       weightChart.append(line);
       const last=points[points.length-1], dot=document.createElementNS(ns,"circle");
       dot.setAttribute("cx",last[0]); dot.setAttribute("cy",last[1]); dot.setAttribute("r","3.5"); dot.setAttribute("fill","#dff7ff"); weightChart.append(dot);
-      weightChartCaption.textContent=recent.length+" RECORDED WEIGH-INS · "+recent[0][0]+" TO "+recent[recent.length-1][0]+" · LAST 30 ENTRIES";
+      weightChartCaption.textContent=entries.length+" TOTAL WEIGH-INS · CHART SHOWS LAST "+recent.length+" · "+recent[0][0]+" TO "+recent[recent.length-1][0];
     }
     function renderTasks() {
       const date = taskDate.value;
