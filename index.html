@@ -1642,6 +1642,18 @@
           <input id="dailyRating" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="—" />
           <span class="rating-hint">Saved by date · used in rolling averages</span>
         </div>
+        <div style="padding:0 20px 18px">
+          <div class="investing-editor">
+            <input id="investingInput" type="text" maxlength="120" aria-label="Investing priority" placeholder="Define today's investing task..." />
+            <button id="saveInvesting" type="button">Save task</button>
+          </div>
+        </div>
+        <div style="padding:0 20px 18px">
+          <div class="investing-editor">
+            <input id="sideTaskInput" type="text" maxlength="120" aria-label="One-time side task" placeholder="Add a task for this date only..." />
+            <button id="saveSideTask" type="button">Add task</button>
+          </div>
+        </div>
         <div class="panel-header">Investing Priority</div>
         <div class="task-row" id="investingRow">
           <input class="task-check" type="checkbox" id="investingCheck" aria-label="Complete investing priority" />
@@ -1651,24 +1663,23 @@
           </div>
           <span class="task-tag">Daily</span>
         </div>
-        <div style="padding:0 20px 18px">
-          <div class="investing-editor">
-            <input id="investingInput" type="text" maxlength="120" aria-label="Investing priority" placeholder="Define today's investing task..." />
-            <button id="saveInvesting" type="button">Save task</button>
-          </div>
-        </div>
         <div class="panel-header">One-Time Side Tasks</div>
         <div id="sideTasks"></div>
-        <div style="padding:0 20px 18px">
-          <div class="investing-editor">
-            <input id="sideTaskInput" type="text" maxlength="120" aria-label="One-time side task" placeholder="Add a task for this date only..." />
-            <button id="saveSideTask" type="button">Add task</button>
-          </div>
-        </div>
       </section>
       <section class="task-panel" aria-label="Daily tasks">
         <div class="panel-header">Daily Foundation</div>
         <div id="dailyTasks"></div>
+        <div class="panel-header">Investing Priority</div>
+        <div class="task-row" id="investingRow">
+          <input class="task-check" type="checkbox" id="investingCheck" aria-label="Complete investing priority" />
+          <div class="task-copy">
+            <div class="task-name" id="investingName">Set today's investing priority</div>
+            <div class="task-time">Research / Strategy / Execution</div>
+          </div>
+          <span class="task-tag">Daily</span>
+        </div>
+        <div class="panel-header">One-Time Side Tasks</div>
+        <div id="sideTasks"></div>
       </section>
       <section class="book-panel current-book-panel" aria-label="Current book">
         <div class="book-panel-top"><div class="panel-header">Currently Reading</div><span class="book-count" id="currentBookStatus">NO ACTIVE BOOK</span></div>
