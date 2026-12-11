@@ -1015,11 +1015,8 @@
       .board-wrap .task-panel > #dailyTasks { grid-column:1; }
       .board-wrap .task-panel > .panel-header:nth-of-type(2),
       .board-wrap .task-panel > #investingRow,
-      .board-wrap .task-panel > div:has(#investingInput),
+      .board-wrap .task-panel > div:has(#investingInput) { grid-column:1; }
       .board-wrap .task-panel > .panel-header:nth-of-type(3),
-      .board-wrap .task-panel > #dailyRating,
-      .board-wrap .task-panel > .rating-input-wrap { grid-column:1; }
-      .board-wrap .task-panel > .panel-header:nth-of-type(4),
       .board-wrap .task-panel > #sideTasks,
       .board-wrap .task-panel > div:has(#sideTaskInput) { grid-column:2; }
     }
@@ -1630,6 +1627,12 @@
         <div class="weight-summary" id="weightSummary">No weigh-ins recorded yet</div>
         <svg class="weight-chart" id="weightChart" viewBox="0 0 320 92" role="img" aria-label="Morning weight history chart"></svg>
         <div class="weight-chart-caption" id="weightChartCaption">History appears as you log daily weigh-ins</div>
+        <div class="panel-header">Daily Performance Rating</div>
+        <div class="rating-input-wrap">
+          <label for="dailyRating">Rate today / 1–10</label>
+          <input id="dailyRating" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="—" />
+          <span class="rating-hint">Saved by date · used in rolling averages</span>
+        </div>
       </section>
       <section class="task-panel" aria-label="Daily tasks">
         <div class="panel-header">Daily Foundation</div>
@@ -1648,12 +1651,6 @@
             <input id="investingInput" type="text" maxlength="120" aria-label="Investing priority" placeholder="Define today's investing task..." />
             <button id="saveInvesting" type="button">Save task</button>
           </div>
-        </div>
-        <div class="panel-header">Daily Performance Rating</div>
-        <div class="rating-input-wrap">
-          <label for="dailyRating">Rate today / 1–10</label>
-          <input id="dailyRating" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="—" />
-          <span class="rating-hint">Saved by date · used in rolling averages</span>
         </div>
         <div class="panel-header">One-Time Side Tasks</div>
         <div id="sideTasks"></div>
