@@ -345,6 +345,15 @@
     .book-panel-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 20px; border-bottom:1px solid rgba(174,204,231,.11); }
     .book-panel-top .panel-header { padding:0; border:0; }
     .book-count { color:#718da5; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; white-space:nowrap; }
+    .current-book-form { display:grid; grid-template-columns:1fr; gap:9px; padding:16px 20px 18px; }
+    .current-book-form label { color:#91a5b8; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .current-book-form input,.current-book-form textarea { box-sizing:border-box; width:100%; min-width:0; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); border-radius:0; padding:10px 11px; font:12px "Space Grotesk",sans-serif; }
+    .current-book-form input { height:40px; }
+    .current-book-form textarea { min-height:190px; resize:vertical; line-height:1.65; }
+    .current-book-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .current-book-footer .book-feedback { padding:0; }
+    .current-book-footer button { min-height:38px; border:1px solid rgba(125,207,241,.36); background:rgba(35,79,104,.2); color:#cbe9f8; padding:0 14px; font:9px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+    .current-book-footer button:hover { border-color:rgba(169,215,255,.7); background:rgba(70,115,155,.22); }
     .book-form { display:grid; grid-template-columns:72px minmax(0,1fr); gap:8px; padding:14px 20px 16px; }
     .book-form input { box-sizing:border-box; min-width:0; width:100%; height:38px; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); border-radius:0; padding:9px 10px; font:12px "Space Grotesk",sans-serif; color-scheme:dark; }
     .book-form #bookTitleInput { grid-column:1/-1; }
@@ -1661,6 +1670,16 @@
           </div>
         </div>
       </section>
+      <section class="book-panel current-book-panel" aria-label="Current book">
+        <div class="book-panel-top"><div class="panel-header">Currently Reading</div><span class="book-count" id="currentBookStatus">NO ACTIVE BOOK</span></div>
+        <div class="current-book-form">
+          <label for="currentBookTitle">Book title</label>
+          <input id="currentBookTitle" type="text" maxlength="160" placeholder="What are you reading?" aria-label="Current book title" />
+          <label for="currentBookNotes">Reading notes</label>
+          <textarea id="currentBookNotes" maxlength="20000" placeholder="Capture ideas, highlights, lessons, and questions as you read..." aria-label="Current book notes"></textarea>
+          <div class="current-book-footer"><span id="currentBookSaveStatus" class="book-feedback" role="status" aria-live="polite">NOTES SAVE AUTOMATICALLY</span><button id="completeCurrentBook" type="button">Mark Complete &amp; Add to Completed Books</button></div>
+        </div>
+      </section>
       <section class="book-panel" aria-label="Completed books">
         <div class="book-panel-top"><div class="panel-header">Completed Books</div><span class="book-count" id="bookCount">0 BOOKS</span></div>
         <div class="book-form" id="bookForm">
@@ -2756,7 +2775,14 @@
       const list = document.getElementById("bookList");
       const count = document.getElementById("bookCount");
       const feedback = document.getElementById("bookFeedback");
-      if (!titleInput || !ratingInput || !addButton || !list || !count || !feedback) {
+      const currentTitleInput = document.getElementById("currentBookTitle");
+      const currentNotesInput = document.getElementById("currentBookNotes");
+      const currentStatus = document.getElementById("currentBookStatus");
+      const currentSaveStatus = document.getElementById("currentBookSaveStatus");
+      const completeCurrentButton = document.getElementById("completeCurrentBook");
+      const currentKey = "winterArcCurrentBookV1";
+      if (!titleInput || !ratingInput || !addButton || !list || !count || !feedback ||
+          !currentTitleInput || !currentNotesInput || !currentStatus || !currentSaveStatus || !completeCurrentButton) {
         console.error("Completed Books could not initialize: required elements are missing.");
         return;
       }
@@ -2781,10 +2807,45 @@
         console.error("Completed Books load failed:", error);
       }
 
+      let currentBook = { title:"", notes:"" };
+      try {
+        const savedCurrent = JSON.parse(localStorage.getItem(currentKey) || "null");
+        if (savedCurrent && typeof savedCurrent === "object") {
+          currentBook = {
+            title: typeof savedCurrent.title === "string" ? savedCurrent.title : "",
+            notes: typeof savedCurrent.notes === "string" ? savedCurrent.notes : ""
+          };
+        }
+      } catch (error) {
+        currentSaveStatus.textContent = "COULD NOT READ CURRENT BOOK FROM THIS BROWSER.";
+      }
+      currentTitleInput.value = currentBook.title;
+      currentNotesInput.value = currentBook.notes;
+
       function message(text, type) {
         feedback.textContent = text;
         feedback.className = "book-feedback " + type;
       }
+
+      function renderCurrentBookStatus() {
+        currentStatus.textContent = currentBook.title.trim() ? "IN PROGRESS" : "NO ACTIVE BOOK";
+      }
+      function saveCurrentBook() {
+        currentBook.title = currentTitleInput.value;
+        currentBook.notes = currentNotesInput.value;
+        try {
+          localStorage.setItem(currentKey, JSON.stringify(currentBook));
+          currentSaveStatus.textContent = "SAVED AUTOMATICALLY";
+          renderCurrentBookStatus();
+          return true;
+        } catch (error) {
+          currentSaveStatus.textContent = "SAVE FAILED — BROWSER STORAGE UNAVAILABLE.";
+          console.error("Current book save failed:", error);
+          return false;
+        }
+      }
+      currentTitleInput.addEventListener("input", saveCurrentBook);
+      currentNotesInput.addEventListener("input", saveCurrentBook);
 
       function openBookNotes(book) {
         const overlay = document.createElement("div");
@@ -2920,6 +2981,42 @@
           return false;
         }
       }
+
+      function completeCurrentBook() {
+        const title = currentTitleInput.value.trim();
+        if (!title) {
+          currentSaveStatus.textContent = "ENTER A BOOK TITLE BEFORE COMPLETING.";
+          currentTitleInput.focus();
+          return;
+        }
+        if (!saveCurrentBook()) return;
+        const book = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2,8),
+          title,
+          rating: null,
+          sortDate: new Date().toISOString(),
+          notes: currentNotesInput.value
+        };
+        books.push(book);
+        if (!persist()) {
+          books = books.filter(item => item.id !== book.id);
+          return;
+        }
+        currentBook = { title:"", notes:"" };
+        currentTitleInput.value = "";
+        currentNotesInput.value = "";
+        try {
+          localStorage.setItem(currentKey, JSON.stringify(currentBook));
+        } catch (error) {
+          console.error("Could not clear completed current book:", error);
+          currentSaveStatus.textContent = "COMPLETED, BUT CURRENT BOOK COULD NOT BE CLEARED.";
+        }
+        renderCurrentBookStatus();
+        render();
+        currentSaveStatus.textContent = "BOOK COMPLETED — NOTES TRANSFERRED.";
+      }
+      completeCurrentButton.addEventListener("click", completeCurrentBook);
+      renderCurrentBookStatus();
 
       function addBook(event) {
         if (event) {
