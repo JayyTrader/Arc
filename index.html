@@ -345,11 +345,9 @@
     .book-panel-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 20px; border-bottom:1px solid rgba(174,204,231,.11); }
     .book-panel-top .panel-header { padding:0; border:0; }
     .book-count { color:#718da5; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; white-space:nowrap; }
-    .current-book-form { display:grid; grid-template-columns:1fr; gap:9px; padding:16px 20px 18px; }
-    .current-book-form label { color:#91a5b8; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
-    .current-book-form input,.current-book-form textarea { box-sizing:border-box; width:100%; min-width:0; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); border-radius:0; padding:10px 11px; font:12px "Space Grotesk",sans-serif; }
-    .current-book-form input { height:40px; }
-    .current-book-form textarea { min-height:190px; resize:vertical; line-height:1.65; }
+    .current-book-form { display:grid; grid-template-columns:1fr; gap:13px; padding:16px 20px 18px; }
+    .current-book-title-toggle { display:block; width:100%; padding:0; font-size:14px; }
+    .current-book-title-toggle:disabled { color:#718da5; cursor:default; }
     .current-book-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     .current-book-footer .book-feedback { padding:0; }
     .current-book-footer button { min-height:38px; border:1px solid rgba(125,207,241,.36); background:rgba(35,79,104,.2); color:#cbe9f8; padding:0 14px; font:9px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
@@ -1673,10 +1671,7 @@
       <section class="book-panel current-book-panel" aria-label="Current book">
         <div class="book-panel-top"><div class="panel-header">Currently Reading</div><span class="book-count" id="currentBookStatus">NO ACTIVE BOOK</span></div>
         <div class="current-book-form">
-          <label for="currentBookTitle">Book title</label>
-          <input id="currentBookTitle" type="text" maxlength="160" placeholder="What are you reading?" aria-label="Current book title" />
-          <label for="currentBookNotes">Reading notes</label>
-          <textarea id="currentBookNotes" maxlength="20000" placeholder="Capture ideas, highlights, lessons, and questions as you read..." aria-label="Current book notes"></textarea>
+          <button id="currentBookTitleToggle" class="book-title-toggle current-book-title-toggle" type="button" aria-expanded="false">No active book — add a title</button>
           <div class="current-book-footer"><span id="currentBookSaveStatus" class="book-feedback" role="status" aria-live="polite">NOTES SAVE AUTOMATICALLY</span><button id="completeCurrentBook" type="button">Mark Complete &amp; Add to Completed Books</button></div>
         </div>
       </section>
@@ -2775,14 +2770,13 @@
       const list = document.getElementById("bookList");
       const count = document.getElementById("bookCount");
       const feedback = document.getElementById("bookFeedback");
-      const currentTitleInput = document.getElementById("currentBookTitle");
-      const currentNotesInput = document.getElementById("currentBookNotes");
+      const currentTitleToggle = document.getElementById("currentBookTitleToggle");
       const currentStatus = document.getElementById("currentBookStatus");
       const currentSaveStatus = document.getElementById("currentBookSaveStatus");
       const completeCurrentButton = document.getElementById("completeCurrentBook");
       const currentKey = "winterArcCurrentBookV1";
       if (!titleInput || !ratingInput || !addButton || !list || !count || !feedback ||
-          !currentTitleInput || !currentNotesInput || !currentStatus || !currentSaveStatus || !completeCurrentButton) {
+          !currentTitleToggle || !currentStatus || !currentSaveStatus || !completeCurrentButton) {
         console.error("Completed Books could not initialize: required elements are missing.");
         return;
       }
@@ -2819,20 +2813,19 @@
       } catch (error) {
         currentSaveStatus.textContent = "COULD NOT READ CURRENT BOOK FROM THIS BROWSER.";
       }
-      currentTitleInput.value = currentBook.title;
-      currentNotesInput.value = currentBook.notes;
-
       function message(text, type) {
         feedback.textContent = text;
         feedback.className = "book-feedback " + type;
       }
 
       function renderCurrentBookStatus() {
-        currentStatus.textContent = currentBook.title.trim() ? "IN PROGRESS" : "NO ACTIVE BOOK";
+        const hasBook = Boolean(currentBook.title.trim());
+        currentStatus.textContent = hasBook ? "IN PROGRESS" : "NO ACTIVE BOOK";
+        currentTitleToggle.textContent = hasBook ? currentBook.title : "No active book — add a title";
+        currentTitleToggle.disabled = !hasBook;
+        currentTitleToggle.setAttribute("aria-label", hasBook ? "Open notes for " + currentBook.title : "No current book");
       }
       function saveCurrentBook() {
-        currentBook.title = currentTitleInput.value;
-        currentBook.notes = currentNotesInput.value;
         try {
           localStorage.setItem(currentKey, JSON.stringify(currentBook));
           currentSaveStatus.textContent = "SAVED AUTOMATICALLY";
@@ -2844,8 +2837,63 @@
           return false;
         }
       }
-      currentTitleInput.addEventListener("input", saveCurrentBook);
-      currentNotesInput.addEventListener("input", saveCurrentBook);
+
+      function openCurrentBookNotes() {
+        const overlay = document.createElement("div");
+        overlay.className = "book-notes-overlay";
+        const dialog = document.createElement("section");
+        dialog.className = "book-notes-dialog";
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        dialog.setAttribute("aria-label", "Current book notes");
+        const header = document.createElement("div");
+        header.className = "book-notes-dialog-head";
+        const heading = document.createElement("div");
+        const kicker = document.createElement("div");
+        kicker.className = "book-notes-dialog-kicker";
+        kicker.textContent = "Currently reading / personal knowledge";
+        const title = document.createElement("h2");
+        title.className = "book-notes-dialog-title";
+        title.textContent = currentBook.title;
+        heading.append(kicker, title);
+        const close = document.createElement("button");
+        close.className = "book-notes-close";
+        close.type = "button";
+        close.textContent = "CLOSE  ✕";
+        header.append(heading, close);
+        const editor = document.createElement("textarea");
+        editor.value = currentBook.notes || "";
+        editor.placeholder = "Capture your notes, highlights, key ideas, and takeaways...";
+        editor.setAttribute("aria-label", "Notes for " + currentBook.title);
+        const footer = document.createElement("div");
+        footer.className = "book-notes-dialog-foot";
+        const status = document.createElement("span");
+        status.textContent = "SAVES AUTOMATICALLY";
+        const countText = document.createElement("span");
+        countText.textContent = editor.value.length + " CHARACTERS";
+        footer.append(status, countText);
+        dialog.append(header, editor, footer);
+        overlay.append(dialog);
+        document.body.append(overlay);
+        const closeModal = () => {
+          overlay.classList.remove("open");
+          document.removeEventListener("keydown", onKeyDown);
+          window.setTimeout(() => overlay.remove(), 240);
+          renderCurrentBookStatus();
+        };
+        const onKeyDown = event => { if (event.key === "Escape") closeModal(); };
+        editor.addEventListener("input", () => {
+          currentBook.notes = editor.value;
+          countText.textContent = editor.value.length + " CHARACTERS";
+          status.textContent = saveCurrentBook() ? "SAVED" : "SAVE FAILED";
+        });
+        close.addEventListener("click", closeModal);
+        overlay.addEventListener("click", event => { if (event.target === overlay) closeModal(); });
+        document.addEventListener("keydown", onKeyDown);
+        requestAnimationFrame(() => { overlay.classList.add("open"); editor.focus(); });
+      }
+      currentTitleToggle.addEventListener("click", openCurrentBookNotes);
+      renderCurrentBookStatus();
 
       function openBookNotes(book) {
         const overlay = document.createElement("div");
@@ -2983,10 +3031,9 @@
       }
 
       function completeCurrentBook() {
-        const title = currentTitleInput.value.trim();
+        const title = currentBook.title.trim();
         if (!title) {
-          currentSaveStatus.textContent = "ENTER A BOOK TITLE BEFORE COMPLETING.";
-          currentTitleInput.focus();
+          currentSaveStatus.textContent = "ADD A BOOK TITLE BEFORE COMPLETING.";
           return;
         }
         if (!saveCurrentBook()) return;
@@ -2995,7 +3042,7 @@
           title,
           rating: null,
           sortDate: new Date().toISOString(),
-          notes: currentNotesInput.value
+          notes: currentBook.notes
         };
         books.push(book);
         if (!persist()) {
@@ -3003,8 +3050,6 @@
           return;
         }
         currentBook = { title:"", notes:"" };
-        currentTitleInput.value = "";
-        currentNotesInput.value = "";
         try {
           localStorage.setItem(currentKey, JSON.stringify(currentBook));
         } catch (error) {
