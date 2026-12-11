@@ -348,6 +348,8 @@
     .current-book-form { display:grid; grid-template-columns:1fr; gap:13px; padding:16px 20px 18px; }
     .current-book-title-toggle { display:block; width:100%; padding:0; font-size:14px; }
     .current-book-title-toggle:disabled { color:#718da5; cursor:default; }
+    .current-book-dialog-title { box-sizing:border-box; width:min(100%,520px); padding:4px 0; border:0; border-bottom:1px solid rgba(169,215,255,.25); outline:none; background:transparent; color:#e4f3ff; font:inherit; }
+    .current-book-dialog-title:focus { border-color:rgba(125,207,241,.8); }
     .current-book-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
     .current-book-footer .book-feedback { padding:0; }
     .current-book-footer button { min-height:38px; border:1px solid rgba(125,207,241,.36); background:rgba(35,79,104,.2); color:#cbe9f8; padding:0 14px; font:9px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
@@ -1640,10 +1642,6 @@
           <input id="dailyRating" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="—" />
           <span class="rating-hint">Saved by date · used in rolling averages</span>
         </div>
-      </section>
-      <section class="task-panel" aria-label="Daily tasks">
-        <div class="panel-header">Daily Foundation</div>
-        <div id="dailyTasks"></div>
         <div class="panel-header">Investing Priority</div>
         <div class="task-row" id="investingRow">
           <input class="task-check" type="checkbox" id="investingCheck" aria-label="Complete investing priority" />
@@ -1667,6 +1665,10 @@
             <button id="saveSideTask" type="button">Add task</button>
           </div>
         </div>
+      </section>
+      <section class="task-panel" aria-label="Daily tasks">
+        <div class="panel-header">Daily Foundation</div>
+        <div id="dailyTasks"></div>
       </section>
       <section class="book-panel current-book-panel" aria-label="Current book">
         <div class="book-panel-top"><div class="panel-header">Currently Reading</div><span class="book-count" id="currentBookStatus">NO ACTIVE BOOK</span></div>
@@ -2821,9 +2823,9 @@
       function renderCurrentBookStatus() {
         const hasBook = Boolean(currentBook.title.trim());
         currentStatus.textContent = hasBook ? "IN PROGRESS" : "NO ACTIVE BOOK";
-        currentTitleToggle.textContent = hasBook ? currentBook.title : "No active book — add a title";
-        currentTitleToggle.disabled = !hasBook;
-        currentTitleToggle.setAttribute("aria-label", hasBook ? "Open notes for " + currentBook.title : "No current book");
+        currentTitleToggle.textContent = hasBook ? currentBook.title : "+ ADD CURRENT BOOK";
+        currentTitleToggle.disabled = false;
+        currentTitleToggle.setAttribute("aria-label", hasBook ? "Open notes for " + currentBook.title : "Add a current book");
       }
       function saveCurrentBook() {
         try {
@@ -2852,9 +2854,13 @@
         const kicker = document.createElement("div");
         kicker.className = "book-notes-dialog-kicker";
         kicker.textContent = "Currently reading / personal knowledge";
-        const title = document.createElement("h2");
-        title.className = "book-notes-dialog-title";
-        title.textContent = currentBook.title;
+        const title = document.createElement("input");
+        title.className = "book-notes-dialog-title current-book-dialog-title";
+        title.type = "text";
+        title.maxLength = 160;
+        title.value = currentBook.title || "";
+        title.placeholder = "Enter book title";
+        title.setAttribute("aria-label", "Current book title");
         heading.append(kicker, title);
         const close = document.createElement("button");
         close.className = "book-notes-close";
@@ -2864,7 +2870,14 @@
         const editor = document.createElement("textarea");
         editor.value = currentBook.notes || "";
         editor.placeholder = "Capture your notes, highlights, key ideas, and takeaways...";
-        editor.setAttribute("aria-label", "Notes for " + currentBook.title);
+        editor.setAttribute("aria-label", "Notes for " + (currentBook.title || "your current book"));
+        title.addEventListener("input", () => {
+          currentBook.title = title.value;
+          title.setCustomValidity("");
+          title.setAttribute("aria-label", "Current book title");
+          editor.setAttribute("aria-label", "Notes for " + (currentBook.title || "your current book"));
+          saveCurrentBook();
+        });
         const footer = document.createElement("div");
         footer.className = "book-notes-dialog-foot";
         const status = document.createElement("span");
@@ -2876,6 +2889,8 @@
         overlay.append(dialog);
         document.body.append(overlay);
         const closeModal = () => {
+          currentBook.title = title.value.trim();
+          saveCurrentBook();
           overlay.classList.remove("open");
           document.removeEventListener("keydown", onKeyDown);
           window.setTimeout(() => overlay.remove(), 240);
@@ -2890,7 +2905,7 @@
         close.addEventListener("click", closeModal);
         overlay.addEventListener("click", event => { if (event.target === overlay) closeModal(); });
         document.addEventListener("keydown", onKeyDown);
-        requestAnimationFrame(() => { overlay.classList.add("open"); editor.focus(); });
+        requestAnimationFrame(() => { overlay.classList.add("open"); (currentBook.title.trim() ? editor : title).focus(); });
       }
       currentTitleToggle.addEventListener("click", openCurrentBookNotes);
       renderCurrentBookStatus();
