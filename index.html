@@ -345,6 +345,8 @@
     .book-panel-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 20px; border-bottom:1px solid rgba(174,204,231,.11); }
     .book-panel-top .panel-header { padding:0; border:0; }
     .book-count { color:#718da5; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; white-space:nowrap; }
+    .reading-library-divider { margin-top:18px; padding-top:18px; border-top:1px solid rgba(174,204,231,.2); display:grid; gap:14px; }
+    .reading-library-divider > .book-panel { border-color:rgba(174,204,231,.13); }
     .current-book-form { display:grid; grid-template-columns:1fr; gap:13px; padding:16px 20px 18px; }
     .current-book-title-toggle { display:block; width:100%; padding:0; font-size:14px; }
     .current-book-title-toggle:disabled { color:#718da5; cursor:default; }
@@ -1673,6 +1675,7 @@
       <button class="log-day" id="logDay" type="button">Confirm &amp; Log Day →</button>
       <div class="log-status" id="logStatus" aria-live="polite"></div>
       <p class="board-foot">COMPLETIONS AND RATINGS SAVE BY DATE. LOG DAY TO ARCHIVE THE DAILY RESULT AND ADVANCE TO THE NEXT DATE.</p>
+      <div class="reading-library-divider" aria-label="Reading library">
       <section class="book-panel current-book-panel" aria-label="Current book">
         <div class="book-panel-top"><div class="panel-header">Currently Reading</div><span class="book-count" id="currentBookStatus">NO ACTIVE BOOK</span></div>
         <div class="current-book-form">
@@ -1690,6 +1693,7 @@
         <div class="book-feedback" id="bookFeedback" role="status" aria-live="polite"></div>
         <div class="book-list" id="bookList" aria-live="polite"><div class="book-empty">Your completed reading will be recorded here.</div></div>
       </section>
+      </div>
 
         </section>
       </div>
