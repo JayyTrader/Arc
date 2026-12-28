@@ -1730,7 +1730,21 @@
         document.body.classList.remove("initializing");
       }, 1100);
     }
-    openWinterArcButton.addEventListener("click", initializeWinterArc);
+    function isYearOneArchiveActive() {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone:"America/New_York", year:"numeric", month:"2-digit", day:"2-digit"
+      }).formatToParts(new Date());
+      const part = type => parts.find(item => item.type === type).value;
+      const easternDate = part("year") + "-" + part("month") + "-" + part("day");
+      return easternDate >= "2027-01-01";
+    }
+    openWinterArcButton.addEventListener("click", () => {
+      if (isYearOneArchiveActive()) {
+        window.location.href = "year-one-archive.html";
+        return;
+      }
+      initializeWinterArc();
+    });
     document.getElementById("openYearTwo").addEventListener("click", () => {
       window.location.href = "year-two.html";
     });
