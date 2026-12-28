@@ -1466,18 +1466,29 @@
     .home-arc-grid { max-height:1200px; opacity:1; overflow:hidden; transition:max-height .38s ease,opacity .28s ease,margin-top .38s ease; }
     body.arcs-collapsed .home-arc-grid { max-height:0; opacity:0; margin-top:0; pointer-events:none; }
     @media(prefers-reduced-motion:reduce) { .home-arc-grid { transition:none; } }
-    .home-arc-card { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; width:260px; max-width:100%; min-height:148px; padding:16px 18px; border:1px solid rgba(174,204,231,.24); border-radius:12px; background:linear-gradient(180deg,rgba(3,7,11,.08) 0%,rgba(3,7,11,.30) 38%,rgba(3,7,11,.90) 100%),url("./Stormy%20Monochrome%20Mountain%20Peaks.png") center 58% / cover no-repeat,#070a0f; color:#e8f3ff; text-align:left; cursor:pointer; transition:border-color .2s ease,transform .2s ease,filter .2s ease; }\n    .home-arc-card > span { position:relative; z-index:1; text-shadow:0 2px 12px rgba(0,0,0,.7); }
-    .home-arc-card:hover,.home-arc-card:focus-visible { outline:none; border-color:rgba(169,215,255,.65); filter:brightness(1.12); transform:translateY(-2px); }
-    .home-card-index { color:#70869b; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; }
-    .home-card-title { margin:10px 0 5px; color:#e4f1fc; font-size:19px; font-weight:500; letter-spacing:-.04em; }
-    .home-card-year { display:inline-block; margin-left:5px; color:#9bbbd0; font:8px "IBM Plex Mono",monospace; letter-spacing:.12em; vertical-align:middle; }
-    .home-card-description { color:#8295a8; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
-    .home-card-open { margin-top:auto; padding-top:12px; color:#a9d7ff; font:8px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; }
+    .home-arc-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(14px,2.2vw,26px); width:100%; margin-top:42px; }
+    .home-arc-card { position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; width:100%; min-width:0; min-height:clamp(210px,25vh,270px); padding:clamp(20px,2.5vw,30px); border:1px solid rgba(174,204,231,.22); border-radius:15px; background:linear-gradient(180deg,rgba(3,7,11,.12) 0%,rgba(3,7,11,.42) 48%,rgba(3,7,11,.94) 100%),url("./Stormy%20Monochrome%20Mountain%20Peaks.png") center 58% / cover no-repeat,#070a0f; color:#e8f3ff; text-align:left; cursor:pointer; box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(230,245,255,.08); transition:border-color .25s ease,transform .25s ease,filter .25s ease,box-shadow .25s ease; }
+    .home-arc-card::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(135deg,rgba(101,183,225,.13),transparent 55%); opacity:.8; }
+    .home-arc-card > span { position:relative; z-index:1; text-shadow:0 2px 14px rgba(0,0,0,.85); }
+    .home-arc-card:not(:disabled):hover,.home-arc-card:not(:disabled):focus-visible { outline:none; border-color:rgba(169,215,255,.75); filter:brightness(1.15); transform:translateY(-5px); box-shadow:0 24px 58px rgba(0,0,0,.34),0 0 28px rgba(90,174,220,.10); }
+    .home-arc-card:disabled { cursor:not-allowed; filter:saturate(.58); }
+    .chapter-locked { background-image:linear-gradient(180deg,rgba(3,7,11,.30),rgba(3,7,11,.90)),url("./Stormy%20Monochrome%20Mountain%20Peaks.png"); background-position:center 58%; }
+    .chapter-preview { background-image:linear-gradient(180deg,rgba(3,7,11,.38),rgba(3,7,11,.94)),url("./Lone%20Pawn%20at%20Sunset.png"); background-position:center; }
+    .chapter-locked::before,.chapter-preview::before { background:linear-gradient(135deg,rgba(139,158,174,.10),transparent 65%); }
+    .home-card-index { color:#9ab0c2; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; }
+    .home-card-index i { margin-left:9px; color:#8edcff; font-style:normal; font-size:8px; }
+    .chapter-locked .home-card-index i,.chapter-preview .home-card-index i { color:#a0a9b2; }
+    .home-card-title { margin:13px 0 7px; color:#edf6ff; font-size:clamp(21px,2.4vw,29px); font-weight:500; letter-spacing:-.05em; }
+    .home-card-description { color:#a3b4c3; font:9px/1.6 "IBM Plex Mono",monospace; letter-spacing:.10em; text-transform:uppercase; }
+    .home-card-open { margin-top:auto; padding-top:25px; color:#a9d7ff; font:8px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; }
+    .home-card-open b { margin-left:5px; font-size:13px; font-weight:400; }
+    .chapter-locked .home-card-open,.chapter-preview .home-card-open { color:#82909d; }
     .home-footer { margin-top:auto; padding-top:50px; color:#4f6274; font:8px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; }
     body.arc-selected #arcHome { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .45s ease,visibility .45s ease; }
     /* Prevent the legacy Winter Arc landing screen from flashing beneath the home fade. */
     body.arc-selected .landing { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transition:none !important; }
-    @media(max-width:600px) { .home-topline { align-items:flex-start; flex-direction:column; } .home-nav { margin-top:30px; } .home-arc-card { min-height:140px; } }
+    @media(max-width:760px) { .home-arc-grid { grid-template-columns:1fr; gap:13px; } .home-arc-card { min-height:170px; } .home-content { padding-bottom:30px; } }
+    @media(max-width:600px) { .home-topline { align-items:flex-start; flex-direction:column; } .home-nav { margin-top:30px; } .home-arc-card { min-height:150px; } }
 
   </style>
 </head>
@@ -1527,17 +1538,23 @@
         <h1 class="home-heading" id="homeHeading">Chapters</h1>
         <p class="home-intro">Select a chapter to enter its dedicated system.</p>
         <div class="home-arc-grid" id="homeArcGrid">
-          <button class="home-arc-card" id="openWinterArc" type="button">
-            <span class="home-card-index">CHAPTER / 01</span>
+          <button class="home-arc-card chapter-one" id="openWinterArc" type="button">
+            <span class="home-card-index">CHAPTER / 01 <i>ACTIVE</i></span>
             <span class="home-card-title">Year One</span>
-            <span class="home-card-description">Discipline · Consistency · Progress</span>
-            <span class="home-card-open">Open Year One&nbsp; →</span>
+            <span class="home-card-description">Foundation · Discipline · Execution</span>
+            <span class="home-card-open">Enter Chapter&nbsp; <b>↗</b></span>
           </button>
-          <button class="home-arc-card" id="openYearTwo" type="button">
-            <span class="home-card-index">CHAPTER / 02</span>
+          <button class="home-arc-card chapter-locked" id="openYearTwo" type="button" disabled aria-disabled="true">
+            <span class="home-card-index">CHAPTER / 02 <i>LOCKED</i></span>
             <span class="home-card-title">Year Two</span>
-            <span class="home-card-description">Discipline · Consistency · Progress</span>
-            <span class="home-card-open">Open Year Two&nbsp; →</span>
+            <span class="home-card-description">Expansion · Precision · Momentum</span>
+            <span class="home-card-open">Access restricted&nbsp; <b>◇</b></span>
+          </button>
+          <button class="home-arc-card chapter-preview" id="yearThreePreview" type="button" disabled aria-disabled="true">
+            <span class="home-card-index">CHAPTER / 03 <i>PREVIEW</i></span>
+            <span class="home-card-title">Year Three</span>
+            <span class="home-card-description">Mastery · Independence · Legacy</span>
+            <span class="home-card-open">Future chapter&nbsp; <b>◇</b></span>
           </button>
         </div>
       </section>
@@ -1744,9 +1761,6 @@
         return;
       }
       initializeWinterArc();
-    });
-    document.getElementById("openYearTwo").addEventListener("click", () => {
-      window.location.href = "year-two.html";
     });
     const toggleArcsButton = document.getElementById("toggleArcs");
     toggleArcsButton.addEventListener("click", () => {
