@@ -1,0 +1,3165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070a0f" />
+  <meta name="description" content="Year Two — a personal system for discipline, consistency, and progress." />
+  <title>Systems</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --black: #070a0f;
+      --ice: #e8f3ff;
+      --blue: #a9d7ff;
+      --muted: #718092;
+      --line: rgba(174, 204, 231, .15);
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; margin: 0; }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      background: var(--black);
+      color: var(--ice);
+      font-family: "Space Grotesk", sans-serif;
+    }
+    .landing, .dashboard {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      transition: opacity .65s ease, visibility .65s ease;
+    }
+    .landing {
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse 42% 30% at 50% 43%, rgba(150, 198, 239, .18), rgba(105, 157, 204, .075) 38%, transparent 75%),
+        radial-gradient(ellipse 80% 65% at 50% 50%, rgba(25, 42, 60, .18), transparent 72%),
+        #070a0f;
+    }
+    .landing::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .24;
+      background-image:
+        linear-gradient(rgba(164, 194, 220, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(164, 194, 220, .055) 1px, transparent 1px);
+      background-size: 76px 76px;
+      mask-image: linear-gradient(to bottom, transparent 4%, #000 45%, transparent 100%);
+    }
+    .landing::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      border: 1px solid rgba(174, 204, 231, .07);
+      pointer-events: none;
+    }
+    .atmosphere {
+      position: absolute;
+      inset: -20%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .58;
+      background:
+        radial-gradient(ellipse 34% 20% at 18% 72%, rgba(70, 128, 184, .07), transparent 72%),
+        radial-gradient(ellipse 28% 24% at 82% 24%, rgba(112, 170, 218, .06), transparent 74%),
+        radial-gradient(ellipse 44% 22% at 52% 88%, rgba(70, 120, 168, .05), transparent 76%);
+      filter: blur(38px);
+      animation: haze-drift 34s ease-in-out infinite alternate;
+    }
+    .particles {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .4;
+      background-image:
+        radial-gradient(1.4px 1.4px at 8% 19%, rgba(215, 237, 255, .78) 50%, transparent 100%),
+        radial-gradient(1px 1px at 19% 63%, rgba(173, 213, 248, .7) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 31% 28%, rgba(205, 230, 255, .65) 50%, transparent 100%),
+        radial-gradient(1px 1px at 43% 82%, rgba(173, 213, 248, .65) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 56% 16%, rgba(220, 239, 255, .72) 50%, transparent 100%),
+        radial-gradient(1px 1px at 68% 58%, rgba(173, 213, 248, .68) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 79% 31%, rgba(205, 230, 255, .7) 50%, transparent 100%),
+        radial-gradient(1px 1px at 91% 76%, rgba(173, 213, 248, .62) 50%, transparent 100%),
+        radial-gradient(1px 1px at 88% 12%, rgba(205, 230, 255, .55) 50%, transparent 100%),
+        radial-gradient(1px 1px at 13% 88%, rgba(173, 213, 248, .58) 50%, transparent 100%);
+      animation: particle-shift 24s ease-in-out infinite alternate;
+    }
+    @keyframes haze-drift {
+      from { transform: translate3d(-2.2%, -1.4%, 0) scale(1); }
+      to { transform: translate3d(2.2%, 1.8%, 0) scale(1.09); }
+    }
+    @keyframes haze-layer-one {
+      from { transform: translate3d(2%, -1%, 0) scale(.96); }
+      to { transform: translate3d(-2%, 1.5%, 0) scale(1.08); }
+    }
+    @keyframes haze-layer-two {
+      from { transform: translate3d(-1%, 1.5%, 0) scale(1.04); }
+      to { transform: translate3d(1.5%, -1.5%, 0) scale(.96); }
+    }
+    @keyframes particle-shift {
+      from { transform: translate3d(-3px, -8px, 0); opacity: .24; }
+      to { transform: translate3d(4px, 10px, 0); opacity: .48; }
+    }
+    .system-readout {
+      position: absolute;
+      z-index: 2;
+      top: 42px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      color: #64788c;
+      font: 9px/1.4 "IBM Plex Mono", monospace;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .system-readout.left { left: 54px; text-align: left; }
+    .system-readout.right { right: 54px; text-align: right; }
+    .readout-line { display: flex; align-items: center; gap: 8px; }
+    .readout-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #9ed1ff;
+      box-shadow: 0 0 9px rgba(126, 190, 245, .8);
+      animation: status-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes status-pulse {
+      0%, 100% { opacity: .45; box-shadow: 0 0 4px rgba(126, 190, 245, .4); }
+      50% { opacity: 1; box-shadow: 0 0 11px rgba(126, 190, 245, .95); }
+    }
+    .system-label { color: #9aafc2; }
+    h1 {
+      background: linear-gradient(180deg, #ffffff 4%, #e5f2ff 48%, #b8d5ef 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(183, 220, 255, .16)) drop-shadow(0 0 58px rgba(134, 190, 239, .14));
+    }
+    .boot-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      background: #030405;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .25s ease, visibility .25s ease;
+    }
+    .boot-screen::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #b9e0ff 50%, transparent);
+      box-shadow: 0 0 22px 3px rgba(112, 183, 255, .42);
+      transform: translateY(-10vh);
+    }
+    .boot-copy {
+      color: #b8d7f2;
+      font: 10px "IBM Plex Mono", monospace;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    body.initializing .boot-screen { opacity: 1; visibility: visible; }
+    body.initializing .boot-screen::before { animation: scan-in .75s ease-in-out forwards; }
+    @keyframes scan-in {
+      0% { transform: translateY(-10vh); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(110vh); opacity: .65; }
+    }
+    .cursor-glow {
+      position: fixed;
+      z-index: 5;
+      top: 0;
+      left: 0;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-50%, -50%, 0);
+      background: radial-gradient(circle, rgba(112, 183, 255, .19) 0%, rgba(91, 160, 226, .105) 28%, rgba(67, 130, 192, .045) 52%, transparent 72%);
+      filter: blur(12px);
+      mix-blend-mode: screen;
+      transition: opacity .35s ease;
+      will-change: left, top;
+    }
+    body.cursor-active .cursor-glow { opacity: 1; }
+    .frame {
+      position: relative;
+      z-index: 1;
+      width: min(100% - 48px, 900px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transform: translateY(-1.5vh);
+    }
+    .eyebrow, .enter, .coordinates, .season {
+      font-family: "IBM Plex Mono", monospace;
+      text-transform: uppercase;
+      letter-spacing: .2em;
+    }
+    .eyebrow {
+      color: #91a9bf;
+      font-size: 10px;
+      font-weight: 500;
+      margin: 0 0 37px;
+    }
+    h1 {
+      margin: 0;
+      color: #edf6ff;
+      font-size: clamp(3.2rem, 10.8vw, 7.8rem);
+      line-height: .94;
+      font-weight: 600;
+      letter-spacing: -.085em;
+      text-transform: uppercase;
+      text-shadow: 0 0 22px rgba(183, 220, 255, .18), 0 0 75px rgba(134, 190, 239, .2);
+    }
+    .rule {
+      width: 112px;
+      height: 1px;
+      margin: 35px 0 21px;
+      background: linear-gradient(90deg, transparent, #a9d7ff 50%, transparent);
+      box-shadow: 0 0 16px rgba(169, 215, 255, .55);
+    }
+    .motto {
+      margin: 0;
+      color: #9aaebe;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .enter {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      min-width: 208px;
+      margin-top: 58px;
+      padding: 16px 22px;
+      border: 1px solid rgba(169, 215, 255, .42);
+      background: rgba(11, 18, 27, .42);
+      color: #dceeff;
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .2em;
+      transition: border-color .25s ease, background .25s ease, box-shadow .25s ease, transform .25s ease;
+    }
+    .enter:hover, .enter:focus-visible {
+      outline: none;
+      border-color: rgba(197, 228, 255, .9);
+      background: rgba(91, 137, 178, .13);
+      box-shadow: 0 0 28px rgba(127, 187, 238, .13), inset 0 0 20px rgba(127, 187, 238, .05);
+      transform: translateY(-2px);
+    }
+    .arrow { color: #a9d7ff; font-size: 16px; transition: transform .25s ease; }
+    .enter:hover .arrow { transform: translateX(4px); }
+    .coordinates {
+      z-index: 1;
+      position: absolute;
+      bottom: 43px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #536273;
+      font-size: 9px;
+      letter-spacing: .17em;
+      white-space: nowrap;
+    }
+    .dashboard {
+      background: #030405;
+      opacity: 0;
+      visibility: hidden;
+    }
+    body.entered .landing { opacity: 0; visibility: hidden; }
+    body.entered .dashboard { opacity: 1; visibility: visible; }
+
+    body { overflow: hidden; }
+    .dashboard {
+      display: block;
+      overflow-y: auto;
+      padding: clamp(24px, 5vw, 64px);
+      background:
+        radial-gradient(ellipse 55% 40% at 50% 0%, rgba(43, 76, 105, .12), transparent 75%),
+        #030405;
+    }
+    .board-wrap { width: min(100%, 860px); margin: 0 auto; padding: 10px 0 56px; }
+    .dashboard.physical-background {
+      background:
+        linear-gradient(180deg,rgba(2,5,9,.76) 0%,rgba(2,5,9,.84) 55%,rgba(2,5,9,.92) 100%),
+        url("Gritty%20Focus%20in%20the%20Power%20Rack.png") center center / cover fixed no-repeat;
+    }
+    .dashboard.financial-background {
+      background:
+        linear-gradient(180deg,rgba(2,5,9,.76) 0%,rgba(2,5,9,.84) 55%,rgba(2,5,9,.92) 100%),
+        url("Monolithic%20Data%20Fortress%20in%20the%20Void.png") center center / cover fixed no-repeat;
+    }
+    @media(max-width:900px) {
+      .dashboard.physical-background,
+      .dashboard.financial-background { background-attachment:scroll; }
+    }
+    .board-topline { display:flex; justify-content:space-between; gap:16px; color:#64788c; font:10px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; }
+    .board-heading { margin:44px 0 8px; font-size:clamp(2rem,5vw,3.4rem); letter-spacing:-.06em; font-weight:600; color:#e8f3ff; }
+    .board-subtitle { margin:0; color:#8192a3; font:11px "IBM Plex Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
+    .board-controls { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:38px 0 14px; flex-wrap:wrap; }
+    .date-control { display:flex; align-items:center; gap:12px; color:#8da0b3; font:10px "IBM Plex Mono",monospace; letter-spacing:.12em; text-transform:uppercase; }
+    .date-control input { color:#dceeff; background:#0a1017; border:1px solid rgba(169,215,255,.2); padding:10px 12px; font:12px "IBM Plex Mono",monospace; color-scheme:dark; }
+    .progress-label { color:#8295a8; font:10px "IBM Plex Mono",monospace; letter-spacing:.1em; }
+    .progress-track { height:3px; margin:14px 0 26px; background:rgba(169,215,255,.1); overflow:hidden; }
+    .progress-fill { height:100%; width:0; background:#9ed1ff; box-shadow:0 0 12px rgba(126,190,245,.6); transition:width .25s ease; }
+    .task-panel { border:1px solid rgba(174,204,231,.13); background:rgba(9,14,20,.76); }
+    .panel-header { padding:17px 20px; border-bottom:1px solid rgba(174,204,231,.11); color:#8da6bd; font:10px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; }
+    .task-row { display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:14px; min-height:76px; padding:14px 20px; border-bottom:1px solid rgba(174,204,231,.08); }
+    .task-row:last-child { border-bottom:0; }
+    .task-check { appearance:none; width:17px; height:17px; margin:0; border:1px solid #60778d; background:transparent; cursor:pointer; display:grid; place-items:center; }
+    .task-check:checked { background:#9ed1ff; border-color:#9ed1ff; }
+    .task-check:checked::after { content:"✓"; color:#06101a; font: bold 12px sans-serif; }
+    .task-copy { min-width:0; }
+    .task-name { color:#dce8f4; font-size:14px; line-height:1.4; }
+    .task-time { margin-top:5px; color:#708397; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .task-row.done .task-name { color:#718394; text-decoration:line-through; }
+    .task-tag { color:#7d95aa; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; }
+    .side-task-delete { box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:64px; min-width:64px; white-space:nowrap; flex-shrink:0; border:1px solid rgba(190,112,112,.42); background:rgba(120,45,45,.08); color:#c28e8e; padding:7px 8px; font:9px "IBM Plex Mono",monospace; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
+    .side-task-delete:hover { border-color:rgba(230,140,140,.75); color:#e6b3b3; background:rgba(120,45,45,.12); }
+    .side-task-row { display:grid; grid-template-columns:22px minmax(0,1fr) auto auto; align-items:center; gap:12px; min-height:76px; padding:14px 20px; border-bottom:1px solid rgba(174,204,231,.08); }
+    .investing-editor { display:flex; gap:8px; margin-top:12px; }
+    .investing-editor input { flex:1; min-width:0; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); padding:10px 12px; font:12px "Space Grotesk",sans-serif; }
+    .investing-editor button { border:1px solid rgba(169,215,255,.3); background:rgba(70,115,155,.12); color:#cfe6fb; padding:0 14px; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+    .book-panel { margin-top:20px; border:1px solid rgba(174,204,231,.13); background:rgba(9,14,20,.76); }
+    .book-panel-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 20px; border-bottom:1px solid rgba(174,204,231,.11); }
+    .book-panel-top .panel-header { padding:0; border:0; }
+    .book-count { color:#718da5; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; white-space:nowrap; }
+    .reading-library-divider { margin-top:18px; padding-top:18px; border-top:1px solid rgba(174,204,231,.2); display:grid; gap:14px; }
+    .reading-library-divider > .book-panel { border-color:rgba(174,204,231,.13); }
+    .current-book-form { display:grid; grid-template-columns:1fr; gap:13px; padding:16px 20px 18px; }
+    .current-book-title-toggle { display:block; width:100%; padding:0; font-size:14px; }
+    .current-book-title-toggle:disabled { color:#718da5; cursor:default; }
+    .current-book-dialog-title { box-sizing:border-box; width:min(100%,520px); padding:4px 0; border:0; border-bottom:1px solid rgba(169,215,255,.25); outline:none; background:transparent; color:#e4f3ff; font:inherit; }
+    .current-book-dialog-title:focus { border-color:rgba(125,207,241,.8); }
+    .current-book-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .current-book-footer .book-feedback { padding:0; }
+    .current-book-footer button { min-height:38px; border:1px solid rgba(125,207,241,.36); background:rgba(35,79,104,.2); color:#cbe9f8; padding:0 14px; font:9px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+    .current-book-footer button:hover { border-color:rgba(169,215,255,.7); background:rgba(70,115,155,.22); }
+    .book-form { display:grid; grid-template-columns:72px minmax(0,1fr); gap:8px; padding:14px 20px 16px; }
+    .book-form input { box-sizing:border-box; min-width:0; width:100%; height:38px; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); border-radius:0; padding:9px 10px; font:12px "Space Grotesk",sans-serif; color-scheme:dark; }
+    .book-form #bookTitleInput { grid-column:1/-1; }
+    .book-form #bookRatingInput { grid-column:1; text-align:center; padding:8px 4px; font:11px "IBM Plex Mono",monospace; }
+    .book-form button { grid-column:2; min-width:0; min-height:38px; border:1px solid rgba(169,215,255,.3); background:rgba(70,115,155,.12); color:#cfe6fb; padding:0 10px; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; cursor:pointer; }
+    .book-feedback { min-height:16px; padding:0 20px; color:#8da6bd; font:9px/1.5 "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; }
+    .book-feedback:empty { display:none; }
+    .book-feedback.error { color:#d59a9a; }
+    .book-feedback.success { color:#9dc9ad; }
+    .book-list { display:flex; flex-direction:column; }
+    .book-entry { display:block; padding:12px 20px; border-bottom:1px solid rgba(174,204,231,.08); }
+    .book-entry:last-child { border-bottom:0; }
+    .book-entry-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; }
+    .book-title-toggle { min-width:0; padding:0; border:0; background:transparent; color:#dce8f4; font:500 13px/1.4 "Space Grotesk",sans-serif; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
+    .book-title-toggle::after { content:"  + NOTES"; color:#718da5; font:8px "IBM Plex Mono",monospace; letter-spacing:.08em; }
+    .book-title-toggle[aria-expanded="true"]::after { content:"  − CLOSE NOTES"; }
+    .book-notes { display:none; margin-top:11px; }
+    .book-notes.open { display:block; }
+    .book-notes textarea { box-sizing:border-box; display:block; width:100%; min-height:110px; resize:vertical; padding:10px 11px; border:1px solid rgba(169,215,255,.18); border-radius:0; background:#070c12; color:#dceeff; font:12px/1.6 "Space Grotesk",sans-serif; }
+    .book-notes-overlay { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:clamp(14px,4vw,48px); background:rgba(1,4,8,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); opacity:0; visibility:hidden; transition:opacity .22s ease,visibility .22s ease; }
+    .book-notes-overlay.open { opacity:1; visibility:visible; }
+    .book-notes-dialog { display:flex; flex-direction:column; width:min(100%,1040px); height:min(86vh,820px); padding:clamp(18px,3vw,34px); border:1px solid rgba(144,197,229,.24); border-radius:14px; background:linear-gradient(145deg,rgba(12,23,34,.98),rgba(4,9,15,.98)); box-shadow:0 30px 100px rgba(0,0,0,.55),inset 0 1px 0 rgba(220,240,255,.05); transform:translateY(12px) scale(.99); transition:transform .22s ease; }
+    .book-notes-overlay.open .book-notes-dialog { transform:translateY(0) scale(1); }
+    .book-notes-dialog-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding-bottom:18px; border-bottom:1px solid rgba(151,190,218,.14); }
+    .book-notes-dialog-kicker { color:#80b9d6; font:8px "IBM Plex Mono",monospace; letter-spacing:.2em; text-transform:uppercase; }
+    .book-notes-dialog-title { margin:7px 0 0; color:#e4f0fa; font:500 clamp(18px,3vw,26px) "Space Grotesk",sans-serif; }
+    .book-notes-close { flex:0 0 auto; border:1px solid rgba(151,190,218,.2); border-radius:7px; background:rgba(130,180,210,.08); color:#cfe6f7; padding:9px 13px; font:8px "IBM Plex Mono",monospace; letter-spacing:.12em; cursor:pointer; }
+    .book-notes-dialog textarea { box-sizing:border-box; flex:1; width:100%; min-height:0; margin-top:18px; resize:none; padding:18px; border:1px solid rgba(169,215,255,.18); border-radius:8px; outline:none; background:rgba(2,7,12,.72); color:#dceeff; font:14px/1.8 "Space Grotesk",sans-serif; }
+    .book-notes-dialog textarea:focus { border-color:rgba(130,205,255,.48); }
+    .book-notes-dialog-foot { display:flex; justify-content:space-between; gap:12px; padding-top:12px; color:#718da5; font:8px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    @media(max-width:600px) { .book-notes-dialog { height:92vh; padding:16px; } .book-notes-dialog textarea { padding:13px; font-size:13px; } }
+    .book-notes-status { margin-top:5px; color:#718da5; font:8px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; }
+    .book-rating { color:#a9d7ff; font:10px "IBM Plex Mono",monospace; letter-spacing:.08em; white-space:nowrap; }
+    .book-rating-input { box-sizing:border-box; width:48px; min-width:48px; text-align:center; color:#dceeff; background:#070c12; border:1px solid rgba(169,215,255,.18); padding:6px 3px; font:11px "IBM Plex Mono",monospace; color-scheme:dark; }
+    .book-remove { border:1px solid rgba(190,112,112,.35); background:transparent; color:#b98d8d; padding:7px 9px; font:9px "IBM Plex Mono",monospace; letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
+    .book-empty { padding:18px 20px; color:#6f8295; font:10px/1.6 "IBM Plex Mono",monospace; letter-spacing:.06em; }
+    @media(max-width:650px) { .book-form { grid-template-columns:64px minmax(0,1fr); gap:8px; padding:14px 20px 16px; } .book-form button { min-height:38px; padding:0 8px; } .book-form input { height:38px; padding:8px 10px; } .book-form #bookRatingInput { padding:7px 2px; } }
+    .log-day { width:100%; margin-top:16px; padding:17px 20px; border:1px solid rgba(169,215,255,.42); background:linear-gradient(100deg,rgba(62,105,145,.2),rgba(12,20,29,.7)); color:#dceeff; font:10px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; transition:background .2s ease,border-color .2s ease; }
+    .log-day:hover { border-color:rgba(197,228,255,.85); background:rgba(91,137,178,.2); }
+    .log-status { min-height:16px; margin-top:10px; color:#7d95aa; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .board-foot { margin-top:18px; color:#586b7e; font:9px/1.7 "IBM Plex Mono",monospace; letter-spacing:.08em; }
+
+    /* Winter Arc command center */
+    .command-center { width:min(100%,1320px); margin:0 auto; padding:10px 0 56px; }
+    .performance-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:28px 0 30px; }
+    .performance-card { border:1px solid rgba(174,204,231,.13); background:rgba(9,14,20,.72); padding:14px 17px; }
+    .performance-label { color:#7d95aa; font:9px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; }
+    .performance-value { margin-top:7px; color:#dceeff; font:600 25px "Space Grotesk",sans-serif; letter-spacing:-.04em; }
+    .performance-count { margin-top:3px; color:#65798d; font:9px "IBM Plex Mono",monospace; }
+    .command-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(330px,.85fr); gap:24px; align-items:start; }
+    .map-column { min-width:0; }
+    .mission-card { border:1px solid rgba(169,215,255,.28); background:linear-gradient(145deg,rgba(24,42,58,.75),rgba(7,12,18,.92)); padding:25px; text-align:center; }
+    .micro-label { color:#83a3bd; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
+    .mission-title { margin:9px 0 6px; color:#e5f3ff; font-size:clamp(25px,4vw,38px); letter-spacing:-.055em; }
+    .mission-copy { margin:0 auto; max-width:520px; color:#91a5b8; font:11px/1.7 "IBM Plex Mono",monospace; }
+    .mantra-copy { max-width:900px; color:#dce8f4; font:14px/1.8 "Space Grotesk",sans-serif; letter-spacing:.005em; border:1px solid rgba(169,215,255,.18); padding:clamp(16px,2.2vw,26px); background:rgba(5,11,17,.22); }
+    .mantra-toggle { display:inline-flex; align-items:center; justify-content:center; gap:10px; margin:0 auto 0; padding:11px 16px; border:1px solid rgba(169,215,255,.28); background:rgba(5,11,17,.35); color:#b9d8ef; font:9px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; transition:border-color .2s ease,background .2s ease,color .2s ease; }
+    .mantra-toggle:hover,.mantra-toggle:focus-visible { outline:none; border-color:rgba(130,205,255,.7); background:rgba(17,32,45,.7); color:#e3f4ff; }
+    .mantra-toggle .toggle-mark { color:#8bd4ff; font-size:13px; line-height:1; }
+    .mantra-copy[hidden] { display:none !important; }
+    .mantra-copy:not([hidden]) { margin:16px auto 0; }
+    .mantra-copy p { margin:0 0 15px; }
+    .mantra-copy p:last-child { margin-bottom:0; }
+    .mission-progress { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:22px; color:#a8bed2; font:10px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .mission-progress strong { color:#8bd4ff; font-size:20px; letter-spacing:0; }
+    .mission-track,.sector-track { height:5px; background:rgba(169,215,255,.12); overflow:hidden; margin-top:9px; }
+    .mission-fill,.sector-fill { height:100%; width:0; background:#80cfff; box-shadow:0 0 12px rgba(126,190,245,.5); transition:width .25s ease; }
+    .branch-connect { text-align:center; color:#55758e; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; padding:13px 0; }
+    .branch-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .branch-card { appearance:none; width:100%; text-align:left; border:1px solid rgba(174,204,231,.16); background:rgba(9,14,20,.8); color:inherit; padding:19px; cursor:pointer; transition:border-color .2s ease,background .2s ease,transform .2s ease; }
+    .branch-card:hover,.branch-card.active { border-color:rgba(130,205,255,.65); background:rgba(17,32,45,.92); transform:translateY(-2px); }
+    .branch-card.active { box-shadow:inset 0 0 22px rgba(93,164,218,.07); }
+    .branch-index { color:#6e879d; font:9px "IBM Plex Mono",monospace; letter-spacing:.14em; }
+    .branch-name { margin:10px 0 7px; color:#dceeff; font-size:18px; letter-spacing:-.03em; }
+    .branch-description { min-height:35px; color:#8195a8; font:10px/1.55 "IBM Plex Mono",monospace; }
+    .branch-meta { display:flex; justify-content:space-between; align-items:center; margin-top:18px; color:#8fa9bf; font:10px "IBM Plex Mono",monospace; }
+    .sector-detail { margin-top:17px; border:1px solid rgba(174,204,231,.14); background:rgba(8,13,19,.82); }
+    .sector-detail-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 20px; border-bottom:1px solid rgba(174,204,231,.1); }
+    .sector-detail-title { margin:5px 0 0; color:#e1effc; font-size:20px; }
+    .sector-detail-progress { color:#8bd4ff; font:600 18px "Space Grotesk",sans-serif; }
+    .goal-card { padding:17px 20px; border-bottom:1px solid rgba(174,204,231,.09); }
+    .goal-card:last-child { border-bottom:0; }
+    .goal-title { color:#d5e6f5; font-size:13px; font-weight:600; }
+    .goal-description { margin-top:5px; color:#788da1; font:10px/1.55 "IBM Plex Mono",monospace; }
+    .milestone-list { display:grid; gap:9px; margin-top:13px; }
+    .milestone { display:flex; align-items:flex-start; gap:9px; color:#a9bac9; font-size:11px; line-height:1.45; }
+    .milestone input { accent-color:#8bd4ff; margin:1px 0 0; }
+    .milestone.done span { color:#65798b; text-decoration:line-through; }
+    .goal-progress { margin-top:12px; color:#70869b; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .nutrition-week-grid { display:grid; gap:9px; margin:13px 0 5px; }
+    .nutrition-day-row { font:9px "IBM Plex Mono",monospace; letter-spacing:.06em; }
+    .nutrition-day-row input { accent-color:#8bd4ff; width:14px; height:14px; margin:0; }
+    .workout-schedule { display:grid; gap:9px; margin:13px 0 5px; }
+    .workout-check-row { font:9px "IBM Plex Mono",monospace; letter-spacing:.06em; }
+    .workout-check-row input { accent-color:#8bd4ff; width:14px; height:14px; margin:0; }
+    .exercise-log { margin:10px 0 15px 22px; padding:10px 0 0; border-top:1px solid rgba(145,180,204,.1); }
+    .exercise-log-heading { display:grid; grid-template-columns:minmax(0,1fr) 68px; gap:6px; margin-bottom:7px; color:#718da3; font:7px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .exercise-log-row { display:grid; grid-template-columns:minmax(0,1fr) 68px; gap:6px; align-items:center; padding:5px 0; }
+    .exercise-log-name { color:#c5d6e4; font:9px "Space Grotesk",sans-serif; }
+    .exercise-log-row input { width:100%; min-width:0; padding:6px 5px; color:#e3f3ff; background:rgba(3,8,14,.6); border:1px solid rgba(145,180,204,.16); font:9px "IBM Plex Mono",monospace; }
+    .exercise-log-row input:focus { outline:none; border-color:rgba(130,205,255,.5); }
+    .exercise-log-status { margin:7px 0 0; color:#68859a; font:7px "IBM Plex Mono",monospace; letter-spacing:.08em; }
+    @media(max-width:420px) { .exercise-log { margin-left:8px; } .exercise-log-heading,.exercise-log-row { grid-template-columns:minmax(0,1fr) 54px; gap:4px; } }
+    .workout-history-title { margin:13px 0 7px; color:#83a3bd; font:9px "IBM Plex Mono",monospace; letter-spacing:.13em; }
+    .workout-history { display:grid; gap:5px; margin-top:12px; color:#71869a; font:9px "IBM Plex Mono",monospace; }
+    .workload-panel { margin:18px 0 12px; padding:14px 12px 12px; border:1px solid rgba(145,180,204,.14); background:rgba(4,10,16,.42); }
+    .workload-title { color:#a9c4d8; font:600 10px "IBM Plex Mono",monospace; letter-spacing:.13em; }
+    .workload-subtitle { margin-top:5px; color:#6e8498; font:8px/1.6 "IBM Plex Mono",monospace; }
+    .workload-chart { display:block; width:100%; height:auto; overflow:visible; margin-top:10px; }
+    .workload-legend { display:flex; flex-wrap:wrap; gap:8px 13px; margin-top:9px; }
+    .workload-legend-item { display:flex; align-items:center; gap:5px; color:#9aafc1; font:8px "IBM Plex Mono",monospace; }
+    .workload-legend-swatch { width:13px; height:3px; border-radius:2px; flex:0 0 auto; }
+    .workload-empty { padding:18px 4px; color:#72899d; font:9px/1.6 "IBM Plex Mono",monospace; }
+    .workload-note { margin-top:8px; color:#657c90; font:7px/1.6 "IBM Plex Mono",monospace; }
+    .board-wrap { width:100%; margin:0; padding:0 0 56px; }
+    .board-heading { margin:0 0 8px; font-size:clamp(1.7rem,3vw,2.2rem); }
+    .board-topline { margin-bottom:25px; }
+    .board-controls { margin-top:23px; }
+    .rating-input-wrap { display:flex; align-items:center; gap:10px; padding:14px 20px; border-bottom:1px solid rgba(174,204,231,.08); }
+    .rating-input-wrap label { color:#91a5b8; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .rating-input-wrap input { width:62px; padding:8px; color:#e4f3ff; background:#070c12; border:1px solid rgba(169,215,255,.25); font:14px "IBM Plex Mono",monospace; }
+    .rating-hint { color:#667d91; font:9px "IBM Plex Mono",monospace; }
+    @media(max-width:900px) { .command-grid { grid-template-columns:1fr; } .board-wrap { max-width:none; } }
+    @media(max-width:600px) { .performance-strip { gap:7px; } .performance-card { padding:11px 9px; } .performance-value { font-size:21px; } .branch-grid { gap:9px; } .branch-card { padding:13px; } .branch-name { font-size:15px; } .branch-description { font-size:9px; } .sector-detail-head { padding:15px; } .goal-card { padding:15px; } }
+
+    @media(max-width:600px) {
+      .dashboard { padding:24px 16px; }
+      .board-heading { margin-top:36px; }
+      .task-row { padding:13px 14px; gap:10px; }
+      .task-tag { font-size:8px; }
+      .board-topline { font-size:8px; }
+    }
+\n    @media (max-width: 600px) {
+      .landing::after { inset: 10px; }
+      .system-readout { top: 27px; font-size: 7px; gap: 5px; }
+      .system-readout.left { left: 27px; }
+      .system-readout.right { right: 27px; }
+      .eyebrow { margin-bottom: 29px; font-size: 9px; }
+      .rule { margin-top: 29px; }
+      .motto { max-width: 260px; line-height: 1.8; font-size: 9px; }
+      .enter { margin-top: 48px; }
+      .coordinates { bottom: 30px; font-size: 8px; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      body { cursor: crosshair; }
+      .enter { cursor: pointer; }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .cursor-glow { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      .cursor-glow { display: none; }
+      .boot-screen { display: none; }
+    }
+
+    /* Readability pass: flatter surfaces, calmer hierarchy, more breathing room */
+    .dashboard { padding:clamp(22px,4vw,52px); }
+    .command-center { width:min(100%,1440px); padding:4px 0 64px; }
+    .board-topline { color:#8294a6; font-size:10px; letter-spacing:.12em; margin-bottom:30px; }
+    .performance-strip { gap:0; margin:0 0 38px; border-top:1px solid rgba(174,204,231,.13); border-bottom:1px solid rgba(174,204,231,.13); background:rgba(9,14,20,.25); }
+    .performance-card { border:0; border-right:1px solid rgba(174,204,231,.1); background:transparent; padding:16px 20px; }
+    .performance-card:last-child { border-right:0; }
+    .performance-label { font-size:10px; letter-spacing:.1em; color:#91a2b3; }
+    .performance-value { font-size:26px; margin-top:5px; }
+    .performance-count { font-size:10px; color:#8293a3; }
+    .command-grid { grid-template-columns:minmax(0,1.35fr) minmax(360px,.85fr); gap:clamp(28px,4vw,58px); }
+    .mission-card { border:0; border-top:1px solid rgba(169,215,255,.36); border-bottom:1px solid rgba(169,215,255,.2); background:linear-gradient(100deg,rgba(18,31,43,.55),rgba(8,13,19,.24)); padding:28px 24px 24px; text-align:left; }
+    .mission-title { font-size:clamp(28px,3.4vw,42px); margin:10px 0 8px; }
+    .mission-copy { margin:0; max-width:unset; font:13px/1.6 "Space Grotesk",sans-serif; color:#a6b5c3; }
+    .mission-progress { margin-top:24px; font-size:10px; }
+    .branch-connect { text-align:left; padding:24px 0 12px; color:#8298ab; font-size:10px; }
+    .branch-grid { gap:28px; }
+    .branch-card { border:0; border-top:1px solid rgba(174,204,231,.2); border-bottom:1px solid rgba(174,204,231,.12); background:rgba(9,14,20,.22); padding:17px 4px 15px; }
+    .branch-card:hover,.branch-card.active { border-color:rgba(130,205,255,.55); background:rgba(17,32,45,.25); transform:none; }
+    .branch-card.active { box-shadow:none; }
+    .branch-index { font-size:10px; color:#8298ab; }
+    .branch-name { font-size:20px; margin:9px 0 5px; }
+    .branch-description { min-height:0; font:12px/1.55 "Space Grotesk",sans-serif; color:#a0afbd; }
+    .branch-meta { margin-top:12px; font-size:10px; }
+    .sector-detail { margin-top:26px; border:0; border-top:1px solid rgba(174,204,231,.17); background:transparent; }
+    .sector-detail-head { padding:19px 0 14px; border-bottom:0; }
+    .sector-detail-title { font-size:23px; margin-top:7px; }
+    .sector-detail-progress { font-size:21px; }
+    .goal-card { padding:20px 0; border-bottom:1px solid rgba(174,204,231,.13); }
+    .goal-title { font-size:15px; line-height:1.4; color:#e2edf7; }
+    .goal-description { margin-top:7px; font:12px/1.65 "Space Grotesk",sans-serif; color:#9aaaba; }
+    .milestone-list { gap:12px; margin-top:15px; }
+    .milestone { gap:11px; color:#c0ccd7; font:12px/1.5 "Space Grotesk",sans-serif; }
+    .milestone input { width:15px; height:15px; accent-color:#8bd4ff; }
+    .milestone.done span { color:#7f91a2; }
+    .goal-progress { margin-top:13px; color:#8298ab; font-size:10px; letter-spacing:.08em; }
+    .board-wrap { padding-top:0; }
+    .board-heading { font-size:clamp(25px,3vw,32px); margin:0 0 7px; }
+    .board-subtitle { font:12px/1.5 "Space Grotesk",sans-serif; letter-spacing:.02em; text-transform:none; color:#9baab8; }
+    .board-controls { margin:27px 0 12px; }
+    .date-control { font-size:10px; letter-spacing:.08em; }
+    .progress-label { font-size:10px; }
+    .task-panel { border:0; background:transparent; }
+    .panel-header { padding:18px 0 11px; border-bottom:1px solid rgba(174,204,231,.16); color:#9bb0c3; font-size:10px; letter-spacing:.12em; }
+    .task-row,.side-task-row { min-height:65px; padding:12px 2px; border-bottom:1px solid rgba(174,204,231,.09); gap:12px; }
+    .task-name { font-size:14px; line-height:1.5; color:#e0e9f1; }
+    .task-time { font-size:10px; letter-spacing:.04em; text-transform:none; color:#8b9bab; }
+    .task-tag { font-size:9px; color:#8b9eaf; }
+    .investing-editor { margin-top:13px; }
+    .investing-editor input { padding:12px; font:13px "Space Grotesk",sans-serif; }
+    .investing-editor button { padding:0 13px; font-size:10px; }
+    .rating-input-wrap { padding:15px 0; border-bottom:1px solid rgba(174,204,231,.09); }
+    .rating-input-wrap label { font:11px "Space Grotesk",sans-serif; letter-spacing:.02em; text-transform:none; color:#c1ced9; }
+    .rating-input-wrap input { border:1px solid rgba(169,215,255,.25); font-size:14px; }
+    .rating-hint { font:10px "Space Grotesk",sans-serif; color:#8799aa; }
+    .log-day { padding:15px 18px; font-size:10px; letter-spacing:.1em; }
+    .log-status,.board-foot { font-size:10px; line-height:1.65; letter-spacing:.04em; }
+    @media(max-width:900px) { .command-grid { grid-template-columns:1fr; gap:42px; } }
+    @media(max-width:600px) {
+      .dashboard { padding:22px 18px; }
+      .performance-card { padding:13px 10px; }
+      .performance-value { font-size:21px; }
+      .performance-label,.performance-count { font-size:8px; }
+      .branch-grid { gap:18px; }
+      .branch-card { padding:15px 2px; }
+      .branch-name { font-size:17px; }
+      .branch-description { font-size:11px; }
+      .task-row,.side-task-row { grid-template-columns:20px minmax(0,1fr) auto; }
+      .side-task-row .side-task-delete { grid-column:2 / 4; justify-self:start; }
+      .rating-input-wrap { flex-wrap:wrap; }
+      .rating-hint { flex-basis:100%; padding-left:0; }
+    }
+
+  
+    /* Complete dashboard composition refresh */
+    .dashboard {
+      padding:clamp(22px,4.5vw,68px);
+      background:
+        radial-gradient(ellipse 70% 44% at 50% -8%,rgba(66,112,151,.17),transparent 72%),
+        linear-gradient(180deg,#080d13 0%,#05080c 55%,#030405 100%);
+    }
+    .command-center {
+      width:min(100%,1500px);
+      display:grid;
+      grid-template-columns:minmax(0,1.35fr) minmax(370px,.8fr);
+      grid-template-rows:auto auto auto 1fr;
+      column-gap:clamp(34px,5vw,82px);
+      align-items:start;
+      padding:0 0 70px;
+    }
+    .command-center > .board-topline { grid-column:1/-1; grid-row:1; margin:0 0 22px; }
+    .command-center > .performance-strip { grid-column:1/-1; grid-row:2; margin:0 0 42px; }
+    .command-center > .command-grid { display:contents; }
+    .command-grid > .map-column { display:contents; }
+    .mission-card {
+      grid-column:1/-1; grid-row:3;
+      position:relative; overflow:hidden;
+      min-height:210px; padding:clamp(28px,4vw,52px);
+      border:1px solid rgba(169,215,255,.18);
+      background:
+        linear-gradient(105deg,rgba(20,39,55,.92),rgba(8,15,22,.82) 58%,rgba(8,13,19,.95)),
+        #09111a;
+      text-align:left;
+    }
+    .mission-card::after { content:none; }
+    .mission-card > * { position:relative; z-index:1; }
+    .mission-title { font-size:clamp(34px,5vw,62px); margin:13px 0 10px; letter-spacing:-.07em; }
+    .mission-copy { max-width:560px; font:15px/1.6 "Space Grotesk",sans-serif; color:#b1c1cf; }
+    .mission-progress { max-width:580px; margin-top:27px; }
+    .mission-track { max-width:580px; }
+    .branch-connect { grid-column:1; grid-row:4; text-align:left; padding:30px 0 14px; }
+    .branch-grid { grid-column:1; grid-row:5; gap:clamp(18px,3vw,36px); }
+    .branch-card {
+      min-height:190px; padding:22px 20px;
+      border:0; border-top:1px solid rgba(174,204,231,.25);
+      border-bottom:1px solid rgba(174,204,231,.13);
+      background:linear-gradient(145deg,rgba(17,28,39,.5),rgba(6,10,15,.12));
+    }
+    .branch-card:hover,.branch-card.active {
+      border-color:rgba(130,205,255,.65);
+      background:linear-gradient(145deg,rgba(25,48,66,.62),rgba(6,10,15,.18));
+      transform:translateY(-2px);
+    }
+    .branch-name { font-size:clamp(21px,2.2vw,29px); margin:17px 0 9px; letter-spacing:-.05em; }
+    .branch-description { font:13px/1.6 "Space Grotesk",sans-serif; color:#a6b5c3; }
+    .branch-meta { margin-top:22px; }
+    .sector-detail { grid-column:1; grid-row:6; margin-top:26px; }
+    .command-grid > .board-wrap {
+      grid-column:2; grid-row:3 / span 4;
+      align-self:stretch; min-width:0;
+      padding:0 clamp(24px,3vw,44px);
+      border-left:1px solid rgba(174,204,231,.16);
+      border-right:1px solid rgba(174,204,231,.16);
+    }
+    .board-wrap .board-topline { margin:0 0 30px; }
+    .board-heading { font-size:clamp(29px,3.4vw,43px); letter-spacing:-.065em; }
+    .board-controls { margin-top:30px; }
+    .task-panel { border-top:1px solid rgba(174,204,231,.2); }
+    .panel-header { padding-top:24px; }
+    .task-row,.side-task-row { min-height:72px; }
+    .log-day { margin-top:22px; }
+    @media(max-width:980px) {
+      .command-center { display:block; }
+      .command-center > .performance-strip { margin-bottom:32px; }
+      .command-grid { display:grid; }
+      .command-grid > .map-column { display:block; }
+      .mission-card { margin-bottom:0; }
+      .command-grid > .board-wrap { border-left:0; border-top:1px solid rgba(174,204,231,.16); padding:34px 0 0; margin-top:44px; }
+    }
+    @media(max-width:600px) {
+      .dashboard { padding:22px 18px; }
+      .mission-card { min-height:0; padding:27px 22px; }
+      .mission-card::after { right:14px; top:30px; transform:none; font-size:105px; }
+      .mission-title { font-size:35px; }
+      .mission-copy { font-size:13px; max-width:85%; }
+      .branch-grid { gap:12px; }
+      .branch-card { min-height:165px; padding:16px 12px; }
+      .branch-name { font-size:18px; }
+      .branch-description { font-size:11px; }
+      .performance-strip { margin-bottom:28px; }
+      .performance-card { padding:13px 9px; }
+      .performance-value { font-size:20px; }
+      .command-grid > .board-wrap { margin-top:34px; }
+    }
+
+  
+    /* Orbital campaign map + compact daily sidebar */
+    .dashboard { isolation:isolate; }
+    .dashboard::before {
+      content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.34;
+      background-image:
+        radial-gradient(1.5px 1.5px at 8% 19%,rgba(215,237,255,.8) 50%,transparent 100%),
+        radial-gradient(1px 1px at 19% 63%,rgba(173,213,248,.7) 50%,transparent 100%),
+        radial-gradient(1.5px 1.5px at 31% 28%,rgba(205,230,255,.65) 50%,transparent 100%),
+        radial-gradient(1px 1px at 43% 82%,rgba(173,213,248,.65) 50%,transparent 100%),
+        radial-gradient(1.2px 1.2px at 56% 16%,rgba(220,239,255,.72) 50%,transparent 100%),
+        radial-gradient(1px 1px at 68% 58%,rgba(173,213,248,.68) 50%,transparent 100%),
+        radial-gradient(1.5px 1.5px at 79% 31%,rgba(205,230,255,.7) 50%,transparent 100%),
+        radial-gradient(1px 1px at 91% 76%,rgba(173,213,248,.62) 50%,transparent 100%),
+        radial-gradient(1px 1px at 88% 12%,rgba(205,230,255,.55) 50%,transparent 100%),
+        radial-gradient(1px 1px at 13% 88%,rgba(173,213,248,.58) 50%,transparent 100%);
+      animation:dashboard-drift 26s ease-in-out infinite alternate;
+    }
+    @keyframes dashboard-drift {
+      from { transform:translate3d(-4px,-8px,0); opacity:.2; }
+      to { transform:translate3d(5px,10px,0); opacity:.48; }
+    }
+    .command-center {
+      display:grid;
+      grid-template-columns:minmax(0,1fr) 270px;
+      grid-template-rows:auto auto auto auto auto auto;
+      column-gap:clamp(28px,4vw,62px);
+      row-gap:0;
+      align-items:start;
+    }
+    .command-center > .board-topline { grid-column:1/-1; grid-row:1; }
+    .command-center > .performance-strip {
+      grid-column:1/-1; grid-row:2;
+      margin:0 0 30px;
+      max-width:620px;
+      border:0;
+      border-bottom:1px solid rgba(174,204,231,.12);
+      background:transparent;
+    }
+    .performance-card { padding:10px 18px 12px; }
+    .performance-value { font-size:21px; }
+    .performance-label,.performance-count { font-size:9px; }
+    .mission-card {
+      grid-column:1; grid-row:3;
+      width:min(100%,470px);
+      min-height:0;
+      aspect-ratio:1.85 / 1;
+      justify-self:center;
+      display:flex; flex-direction:column; justify-content:center; align-items:center;
+      text-align:center;
+      padding:35px;
+      border:1px solid rgba(169,215,255,.28);
+      border-radius:48% 52% 45% 55% / 52% 44% 56% 48%;
+      background:
+        radial-gradient(ellipse at 50% 42%,rgba(44,81,110,.5),rgba(13,25,36,.9) 65%,rgba(6,11,16,.94));
+      box-shadow:0 0 70px rgba(74,139,190,.08),inset 0 0 45px rgba(105,174,225,.07);
+    }
+    .mission-card::after {
+      content:""; position:absolute; inset:12px;
+      border:1px solid rgba(169,215,255,.09);
+      border-radius:inherit; pointer-events:none;
+    }
+    .mission-card > * { position:relative; z-index:1; }
+    .mission-title { font-size:clamp(27px,3.2vw,42px); margin:10px 0 7px; }
+    .mission-copy { font-size:13px; }
+    .mission-progress { width:100%; justify-content:center; gap:18px; margin-top:17px; }
+    .mission-track { width:85%; margin-top:7px; }
+    .branch-connect {
+      grid-column:1; grid-row:4;
+      position:relative; height:68px; padding:0;
+      display:flex; justify-content:center; align-items:flex-end;
+      color:#7895ad; font:9px "IBM Plex Mono",monospace; letter-spacing:.16em;
+    }
+    .branch-connect::before {
+      content:""; position:absolute; top:0; left:50%; height:37px;
+      border-left:1px solid rgba(139,198,240,.38);
+    }
+    .branch-grid {
+      grid-column:1; grid-row:5;
+      position:relative; gap:clamp(18px,3vw,34px);
+    }
+    .branch-grid::before {
+      content:""; position:absolute; top:-22px; left:25%; right:25%;
+      border-top:1px solid rgba(139,198,240,.34);
+    }
+    .branch-card {
+      position:relative; min-height:180px; padding:22px 20px;
+      border:1px solid rgba(169,215,255,.18);
+      border-radius:44% 56% 51% 49% / 48% 43% 57% 52%;
+      background:radial-gradient(ellipse at 50% 40%,rgba(24,47,65,.74),rgba(7,13,19,.92) 74%);
+      box-shadow:inset 0 0 28px rgba(107,173,222,.045);
+    }
+    .branch-card::before {
+      content:""; position:absolute; left:50%; top:-23px; height:22px;
+      border-left:1px solid rgba(139,198,240,.34);
+    }
+    .branch-card:hover,.branch-card.active {
+      border-color:rgba(130,205,255,.68);
+      background:radial-gradient(ellipse at 50% 40%,rgba(35,68,91,.82),rgba(7,13,19,.95) 76%);
+      transform:translateY(-3px);
+    }
+    .branch-card.active { box-shadow:0 0 34px rgba(83,164,222,.1),inset 0 0 30px rgba(107,173,222,.08); }
+    .branch-name { text-align:center; }
+    .branch-index,.branch-description,.branch-meta { text-align:center; justify-content:center; }
+    .branch-meta { gap:12px; }
+    .sector-detail { grid-column:1; grid-row:6; margin-top:30px; }
+    .command-grid > .board-wrap {
+      grid-column:2; grid-row:3 / span 4;
+      align-self:start; min-width:0;
+      padding:0 0 0 20px;
+      border-left:1px solid rgba(174,204,231,.13);
+    }
+    .board-wrap .board-topline { margin:0 0 18px; font-size:9px; }
+    .board-heading { font-size:23px; letter-spacing:-.055em; }
+    .board-subtitle { font-size:11px; }
+    .board-controls { display:grid; gap:10px; margin:18px 0 10px; }
+    .date-control { justify-content:space-between; font-size:9px; }
+    .date-control input { max-width:145px; padding:8px; font-size:10px; }
+    .progress-label { font-size:9px; }
+    .progress-track { margin:10px 0 17px; }
+    .task-panel { border-top:1px solid rgba(174,204,231,.15); }
+    .panel-header { padding:15px 0 8px; font-size:9px; }
+    .task-row,.side-task-row { min-height:52px; padding:8px 0; grid-template-columns:17px minmax(0,1fr) auto; gap:8px; }
+    .task-check { width:14px; height:14px; }
+    .task-name { font-size:12px; }
+    .task-time { font-size:9px; }
+    .task-tag { font-size:8px; }
+    .investing-editor { gap:5px; }
+    .investing-editor input { padding:9px; font-size:11px; }
+    .investing-editor button { padding:0 8px; font-size:8px; }
+    .rating-input-wrap { padding:10px 0; gap:7px; }
+    .rating-input-wrap label,.rating-hint { font-size:9px; }
+    .rating-input-wrap input { width:48px; padding:6px; font-size:12px; }
+    .log-day { padding:12px 10px; font-size:9px; }
+    .log-status,.board-foot { font-size:9px; }
+    @media(max-width:980px) {
+      .command-center { display:block; }
+      .command-center > .performance-strip { max-width:none; margin-bottom:30px; }
+      .command-grid { display:grid; }
+      .command-grid > .map-column { display:block; }
+      .mission-card { margin:0 auto; }
+      .command-grid > .board-wrap { border-left:0; border-top:1px solid rgba(174,204,231,.16); padding:28px 0 0; margin-top:35px; }
+      .board-heading { font-size:30px; }
+      .task-row,.side-task-row { min-height:62px; padding:12px 2px; grid-template-columns:20px minmax(0,1fr) auto; }
+      .task-name { font-size:14px; }
+      .task-time { font-size:10px; }
+      .panel-header { padding:18px 0 10px; font-size:10px; }
+    }
+    @media(max-width:600px) {
+      .mission-card { width:min(100%,390px); aspect-ratio:1.35/1; padding:22px; }
+      .mission-title { font-size:29px; }
+      .mission-copy { font-size:12px; }
+      .branch-grid { gap:10px; }
+      .branch-card { min-height:165px; padding:16px 10px; }
+      .branch-name { font-size:16px; }
+      .branch-description { font-size:10px; }
+      .branch-meta { flex-direction:column; gap:5px; font-size:8px; }
+      .performance-card { padding:10px 7px; }
+      .performance-value { font-size:18px; }
+      .performance-label,.performance-count { font-size:7px; }
+    }
+
+
+    /* WINTER ARC — minimalist focus interface */
+    .dashboard {
+      isolation:isolate; overflow-y:auto; padding:0 clamp(18px,3.2vw,52px) 36px;
+      background:
+        linear-gradient(180deg,rgba(3,8,14,.96) 0%,rgba(4,10,17,.78) 27%,rgba(4,9,15,.58) 64%,#03070c 100%),
+        radial-gradient(ellipse 65% 44% at 52% 57%,rgba(90,147,190,.13),transparent 75%),
+        #03070c;
+    }
+    .dashboard::before {
+      content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.95;
+      background:
+        linear-gradient(180deg,rgba(2,7,12,.04) 0%,rgba(2,7,12,.1) 42%,rgba(2,7,12,.8) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x2='0' y2='1'%3E%3Cstop stop-color='%230b1a29'/%3E%3Cstop offset='.62' stop-color='%233b5367'/%3E%3Cstop offset='1' stop-color='%230c1924'/%3E%3C/linearGradient%3E%3CradialGradient id='glow'%3E%3Cstop stop-color='%23d8e9f5' stop-opacity='.7'/%3E%3Cstop offset='1' stop-color='%23a8c8df' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='snow' x2='0' y2='1'%3E%3Cstop stop-color='%239bb3c5'/%3E%3Cstop offset='1' stop-color='%230b1722'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23sky)'/%3E%3Cellipse cx='1080' cy='580' rx='420' ry='190' fill='url(%23glow)' opacity='.55'/%3E%3Cpath d='M0 600 180 420 285 520 440 330 590 545 770 365 930 540 1110 300 1290 530 1450 370 1600 550V1000H0Z' fill='%23132230'/%3E%3Cpath d='m0 600 180-180 90 90 115-135 55 145 90 25 60-105 90 130 90-205 85 130 110 45 135-240 95 180 85-105 110 160v285H0Z' fill='url(%23snow)' opacity='.66'/%3E%3Cpath d='M0 700 170 570 300 640 470 500 610 690 780 530 920 680 1090 510 1260 680 1430 540 1600 670V1000H0Z' fill='%230a1722'/%3E%3Cpath d='M0 760 220 650 390 740 570 610 760 790 930 630 1120 760 1320 620 1490 740 1600 680V1000H0Z' fill='%23050c13'/%3E%3Cpath d='M0 760 220 650 390 740 570 610 760 790 930 630 1120 760 1320 620 1490 740' fill='none' stroke='%2396b7cf' stroke-opacity='.2' stroke-width='3'/%3E%3C/svg%3E");
+      background-size:cover; background-position:center 54%;
+    }
+    .command-center {
+      width:min(100%,1640px); min-height:100vh; margin:0 auto; padding:0 0 28px;
+      display:grid; grid-template-columns:150px minmax(0,1fr) 270px;
+      grid-template-rows:auto 1fr; column-gap:clamp(24px,3vw,48px); align-items:stretch;
+    }
+    .command-center > .board-topline { display:none; }
+    .arc-header {
+      grid-column:1/-1; display:grid; grid-template-columns:1fr minmax(320px,440px) 180px;
+      align-items:center; gap:30px; min-height:104px; border-bottom:1px solid rgba(190,216,237,.13);
+    }
+    .arc-brand { display:flex; align-items:center; gap:20px; }
+    .arc-mark { color:#bdeaff; font-size:39px; line-height:1; text-shadow:0 0 22px rgba(111,202,255,.45); }
+    .arc-wordmark { color:#edf6ff; font-size:19px; letter-spacing:.38em; font-weight:500; white-space:nowrap; }
+    .arc-submark { margin-top:7px; color:#8197aa; font:9px "IBM Plex Mono",monospace; letter-spacing:.32em; }
+    .arc-header-motto { justify-self:end; color:#9aafc1; font:9px/2 "IBM Plex Mono",monospace; letter-spacing:.24em; text-align:left; }
+    .performance-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin:0; border:0; border-left:1px solid rgba(190,216,237,.16); background:transparent; }
+    .performance-card { padding:8px 17px; border:0; border-right:1px solid rgba(190,216,237,.12); background:transparent; }
+    .performance-label { color:#8ea5b8; font:8px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; }
+    .performance-value { margin-top:6px; color:#e6f4ff; font:500 22px "Space Grotesk",sans-serif; }
+    .performance-count { margin-top:3px; color:#7890a5; font:8px "IBM Plex Mono",monospace; }
+    .arc-nav { grid-column:1; grid-row:2; padding-top:65px; display:flex; flex-direction:column; gap:29px; }
+    .arc-nav a { color:#9aafc0; text-decoration:none; font:9px "IBM Plex Mono",monospace; letter-spacing:.2em; padding:8px 0 8px 14px; border-left:1px solid rgba(175,207,233,.2); transition:color .2s,border-color .2s; }
+    .arc-nav a:hover,.arc-nav a.active { color:#bcecff; border-left:2px solid #6bdcff; text-shadow:0 0 14px rgba(93,206,255,.35); }
+    .command-center > .command-grid { grid-column:2/4; grid-row:2; display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:clamp(24px,3vw,48px); align-items:start; }
+    .command-grid > .map-column { display:block; min-width:0; padding:38px 0 0; }
+    .mission-card {
+      position:relative; min-height:0; width:100%; padding:25px 20px 12px; overflow:visible;
+      border:0; background:transparent; box-shadow:none; text-align:center;
+    }
+    .mission-card::after { display:none; }
+    .micro-label { color:#a8c2d5; font:9px "IBM Plex Mono",monospace; letter-spacing:.34em; }
+    .mission-title { margin:18px 0 12px; color:#f0f7fc; font:300 clamp(36px,5vw,66px)/1.12 "Space Grotesk",sans-serif; letter-spacing:.24em; text-transform:uppercase; }
+    .mission-copy { max-width:760px; margin:0 auto; color:#c0cfdb; font:10px "IBM Plex Mono",monospace; letter-spacing:.3em; text-transform:uppercase; }
+    .mission-progress { justify-content:center; gap:14px; margin:20px auto 0; color:#8da7bb; font:8px "IBM Plex Mono",monospace; letter-spacing:.15em; text-transform:uppercase; }
+    .mission-progress strong { color:#9deaff; font-size:15px; }
+    .mission-track { max-width:220px; height:2px; margin:8px auto 0; background:rgba(184,218,241,.12); }
+    .mission-fill,.sector-fill { background:#79dfff; box-shadow:0 0 12px rgba(101,209,255,.42); }
+    .branch-connect { display:none; }
+    .branch-grid { position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(22px,5vw,76px); max-width:700px; margin:45px auto 0; padding:0 30px; }
+    .branch-grid::before { content:""; position:absolute; top:50%; left:18%; right:18%; height:1px; background:linear-gradient(90deg,transparent,rgba(125,216,255,.55),transparent); z-index:0; }
+    .branch-card {
+      position:relative; z-index:1; justify-self:center; width:min(100%,210px); aspect-ratio:1; min-height:0; padding:25px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+      border:1px solid rgba(149,216,247,.42); border-radius:50%;
+      background:radial-gradient(circle at 50% 42%,rgba(36,69,91,.72),rgba(5,14,22,.86) 72%);
+      box-shadow:0 0 32px rgba(87,176,220,.08),inset 0 0 28px rgba(111,195,235,.08);
+      transition:border-color .25s,box-shadow .25s,transform .25s;
+    }
+    .branch-card:hover,.branch-card.active { border-color:rgba(151,231,255,.9); background:radial-gradient(circle at 50% 42%,rgba(40,83,109,.78),rgba(5,14,22,.9) 72%); box-shadow:0 0 35px rgba(87,196,238,.17),inset 0 0 30px rgba(111,195,235,.1); transform:translateY(-2px); }
+    .branch-card::before { content:""; position:absolute; inset:8px; border:1px solid rgba(164,219,244,.1); border-radius:50%; pointer-events:none; }
+    .branch-index { color:#8ea9bd; font:8px "IBM Plex Mono",monospace; letter-spacing:.18em; }
+    .branch-name { margin:13px 0 6px; color:#e8f5ff; font-size:16px; letter-spacing:.18em; }
+    .branch-description { min-height:0; color:#9eb2c3; font:10px/1.45 "Space Grotesk",sans-serif; }
+    .branch-card .sector-track { width:74%; height:2px; margin-top:15px; background:rgba(177,215,238,.18); }
+    .branch-meta { display:flex; gap:9px; justify-content:center; margin-top:9px; color:#90a9bd; font:8px "IBM Plex Mono",monospace; }
+    .branch-meta span { display:none; }
+    .branch-meta strong { color:#9deaff; font-size:13px; }
+    .sector-detail { margin:44px auto 0; max-width:760px; padding:0 10px; border:0; border-top:1px solid rgba(179,211,233,.16); background:transparent; }
+    .sector-detail-head { padding:19px 0 12px; }
+    .sector-detail-title { color:#e6f2fa; font-size:19px; letter-spacing:.12em; }
+    .sector-detail-progress { color:#9deaff; }
+    .goal-card { padding:16px 0; border-bottom:1px solid rgba(179,211,233,.1); }
+    .goal-title { color:#e1edf6; font-size:13px; }
+    .goal-description,.milestone { color:#a5b6c4; font:11px/1.55 "Space Grotesk",sans-serif; }
+    .milestone-list { gap:9px; }
+    .goal-progress { color:#839bad; }
+    .command-grid > .board-wrap {
+      min-width:0; padding:38px 25px 30px 25px; border:0; border-left:1px solid rgba(184,215,237,.16); border-right:1px solid rgba(184,215,237,.16);
+      align-self:stretch; background:linear-gradient(90deg,rgba(3,9,15,.12),rgba(3,9,15,.42));
+    }
+    .board-wrap .board-topline { margin:0 0 18px; color:#a8bdce; font-size:9px; letter-spacing:.2em; }
+    .board-heading { margin:0 0 5px; color:#e9f4fc; font-size:22px; font-weight:400; letter-spacing:.04em; }
+    .board-subtitle { color:#91a7b9; font:10px/1.6 "Space Grotesk",sans-serif; letter-spacing:.02em; }
+    .board-controls { display:grid; gap:9px; margin:20px 0 8px; }
+    .date-control { justify-content:space-between; color:#9db2c4; font-size:8px; letter-spacing:.12em; }
+    .date-control input { max-width:145px; padding:7px; color:#e0effa; background:rgba(5,13,20,.7); border:1px solid rgba(174,212,237,.2); font-size:10px; }
+    .progress-label { color:#9db2c4; font-size:8px; }
+    .progress-track { height:2px; margin:9px 0 16px; background:rgba(174,212,237,.15); }
+    .progress-fill { background:#7cdefe; }
+    .task-panel { border:0; background:transparent; }
+    .panel-header { padding:16px 0 8px; border-bottom:1px solid rgba(174,212,237,.16); color:#9eb5c8; font:8px "IBM Plex Mono",monospace; letter-spacing:.2em; }
+    .task-row,.side-task-row { min-height:54px; padding:9px 0; border-bottom:1px solid rgba(174,212,237,.09); grid-template-columns:16px minmax(0,1fr) auto; gap:8px; }
+    .task-check { width:14px; height:14px; border-color:#8ca8bd; }
+    .task-check:checked { background:#76dcfb; border-color:#76dcfb; }
+    .task-name { color:#e2edf5; font-size:11px; }
+    .task-time { color:#8ea5b8; font-size:8px; }
+    .task-tag { color:#8ea5b8; font-size:7px; }
+    .side-task-delete { width:64px; min-width:64px; padding:7px 8px; font-size:8px; letter-spacing:.06em; }
+    .investing-editor { gap:6px; margin-top:11px; }
+    .investing-editor input { min-width:0; padding:9px 8px; color:#e4f3ff; background:rgba(5,13,20,.72); border:1px solid rgba(169,215,255,.2); font:10px "Space Grotesk",sans-serif; }
+    .investing-editor button { padding:0 9px; color:#cbe9f8; border:1px solid rgba(125,207,241,.3); background:rgba(35,79,104,.2); font:8px "IBM Plex Mono",monospace; }
+    .rating-input-wrap { padding:12px 0; border-bottom:1px solid rgba(174,204,231,.09); }
+    .rating-input-wrap label,.rating-hint { color:#9eb2c2; font:9px "Space Grotesk",sans-serif; }
+    .rating-input-wrap input { width:45px; padding:6px; color:#e4f3ff; background:rgba(5,13,20,.7); border:1px solid rgba(169,215,255,.2); font-size:11px; }
+    .log-day { margin-top:16px; padding:13px 9px; color:#dff4ff; border:1px solid rgba(125,207,241,.4); background:rgba(35,79,104,.22); font-size:8px; letter-spacing:.1em; }
+    .log-status,.board-foot { color:#8199ac; font-size:8px; line-height:1.6; }
+    @media(max-width:1050px) {
+      .command-center { grid-template-columns:125px minmax(0,1fr); }
+      .command-center > .command-grid { grid-column:2; grid-template-columns:minmax(0,1fr); }
+      .command-grid > .board-wrap { border-left:0; border-top:1px solid rgba(184,215,237,.16); padding:28px 0; margin-top:26px; }
+      .arc-header { grid-template-columns:1fr minmax(300px,420px); }
+      .arc-header-motto { display:none; }
+      .arc-nav { gap:20px; }
+    }
+    @media(max-width:650px) {
+      .dashboard { padding:0 16px 24px; }
+      .command-center { display:block; padding-bottom:24px; }
+      .arc-header { min-height:0; padding:19px 0 14px; display:flex; flex-wrap:wrap; gap:12px; }
+      .arc-brand { gap:10px; }
+      .arc-mark { font-size:29px; }
+      .arc-wordmark { font-size:15px; letter-spacing:.28em; }
+      .arc-submark { font-size:7px; }
+      .performance-strip { width:100%; border-left:0; border-top:1px solid rgba(190,216,237,.12); }
+      .performance-card { padding:10px 9px; border-right:1px solid rgba(190,216,237,.1); }
+      .performance-value { font-size:18px; }
+      .performance-label,.performance-count { font-size:7px; }
+      .arc-nav { padding:14px 0 0; flex-direction:row; justify-content:space-between; gap:8px; }
+      .arc-nav a { padding:7px 0; border-left:0; border-bottom:1px solid rgba(175,207,233,.2); font-size:8px; letter-spacing:.1em; }
+      .command-center > .command-grid { display:block; }
+      .command-grid > .map-column { padding-top:18px; }
+      .mission-card { padding:28px 4px 8px; }
+      .mission-title { font-size:clamp(29px,9vw,43px); letter-spacing:.14em; }
+      .mission-copy { font-size:8px; letter-spacing:.14em; line-height:1.8; }
+      .branch-grid { gap:12px; margin-top:32px; padding:0; }
+      .branch-card { width:min(100%,165px); padding:15px 9px; }
+      .branch-index { font-size:7px; }
+      .branch-name { font-size:12px; letter-spacing:.1em; }
+      .branch-description { font-size:9px; }
+      .branch-meta strong { font-size:11px; }
+      .sector-detail { margin-top:30px; padding:0; }
+      .command-grid > .board-wrap { margin-top:25px; padding:23px 0; }
+      .task-row,.side-task-row { grid-template-columns:16px minmax(0,1fr) auto; }
+      .side-task-delete { width:64px; min-width:64px; }
+      .board-heading { font-size:21px; }
+    }
+    /* Keep daily execution visible beside the campaign on desktop-sized viewports. */
+    @media(min-width:651px) and (max-width:1050px) {
+      .command-center { grid-template-columns:100px minmax(0,1fr); column-gap:20px; }
+      .command-center > .command-grid {
+        grid-column:2; grid-template-columns:minmax(0,1fr) 245px;
+        gap:22px; align-items:start;
+      }
+      .command-grid > .board-wrap {
+        border-left:1px solid rgba(184,215,237,.16); border-top:0;
+        padding:28px 0 28px 18px; margin-top:0; align-self:start;
+      }
+      .arc-nav { gap:18px; }
+      .arc-nav a { padding-left:10px; font-size:8px; letter-spacing:.14em; }
+    }
+    /* Execution-first desktop layout: checklist sits above the campaign map. */
+    @media(min-width:651px) {
+      .command-center { display:flex; flex-direction:column; }
+      .arc-header { width:100%; }
+      .arc-nav { order:2; flex-direction:row; padding:14px 0 0; gap:24px; }
+      .command-center > .command-grid {
+        order:3; width:100%; display:flex; flex-direction:column; gap:26px;
+      }
+      .command-grid > .board-wrap {
+        order:0; width:100%; padding:24px 0 26px; margin:0;
+        border:0; border-bottom:1px solid rgba(184,215,237,.16);
+        background:linear-gradient(180deg,rgba(3,9,15,.36),rgba(3,9,15,.08));
+      }
+      .command-grid > .map-column { order:1; width:100%; padding-top:10px; }
+      .board-wrap .task-panel {
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+        column-gap:34px; align-items:start;
+      }
+      .board-wrap .task-panel > .panel-header:nth-of-type(1),
+      .board-wrap .task-panel > #dailyTasks { grid-column:1; }
+      .board-wrap .task-panel > .panel-header:nth-of-type(2),
+      .board-wrap .task-panel > #investingRow,
+      .board-wrap .task-panel > div:has(#investingInput) { grid-column:1; }
+      .board-wrap .task-panel > .panel-header:nth-of-type(3),
+      .board-wrap .task-panel > #sideTasks,
+      .board-wrap .task-panel > div:has(#sideTaskInput) { grid-column:2; }
+    }
+    /* Desktop composition: campaign map 80%, daily operations 20%, shared top edge. */
+    @media(min-width:651px) {
+      .command-center {
+        display:grid; grid-template-columns:120px minmax(0,1fr);
+        grid-template-rows:auto 1fr; column-gap:clamp(20px,2.5vw,40px);
+      }
+      .arc-header { grid-column:1/-1; grid-row:1; }
+      .arc-nav {
+        grid-column:1; grid-row:2; order:initial;
+        padding-top:52px; flex-direction:column; gap:22px;
+      }
+      .command-center > .command-grid {
+        grid-column:2; grid-row:2; order:initial; width:100%;
+        display:grid; grid-template-columns:minmax(0,4fr) minmax(230px,1fr);
+        gap:clamp(18px,2vw,32px); align-items:start;
+        min-height:max(1180px,100vh);
+      }
+      .command-grid > .map-column {
+        grid-column:1; grid-row:1; order:initial;
+        width:auto; min-width:0; padding:38px 0 0;
+      }
+      .command-grid > .board-wrap {
+        grid-column:2; grid-row:1; order:initial;
+        width:auto; min-width:0; align-self:start;
+        margin:0; padding:38px 0 28px 20px;
+        border:0; border-left:1px solid rgba(184,215,237,.16);
+        border-bottom:0; background:linear-gradient(90deg,rgba(3,9,15,.12),rgba(3,9,15,.42));
+      }
+      .board-wrap .task-panel { display:block; }
+    }
+    .weight-panel { margin:0 0 18px; padding:0 0 15px; border-bottom:1px solid rgba(174,212,237,.14); }
+    .weight-entry { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0 7px; }
+    .weight-entry label { color:#c5d5e1; font:10px "Space Grotesk",sans-serif; }
+    .weight-input-line { display:flex; align-items:center; gap:6px; }
+    .weight-input-line input { width:76px; min-width:0; padding:7px 6px; color:#e4f3ff; background:rgba(5,13,20,.72); border:1px solid rgba(169,215,255,.2); font:11px "IBM Plex Mono",monospace; }
+    .weight-input-line span { color:#8ea5b8; font:9px "IBM Plex Mono",monospace; }
+    .weight-input-line button { padding:7px 8px; color:#cbe9f8; border:1px solid rgba(125,207,241,.3); background:rgba(35,79,104,.2); font:8px "IBM Plex Mono",monospace; }
+    .weight-summary { color:#9deaff; font:9px "IBM Plex Mono",monospace; padding:4px 0; }
+    .weight-chart { display:block; width:100%; height:92px; overflow:visible; }
+    .weight-chart-caption { color:#8199ac; font:8px "IBM Plex Mono",monospace; }
+    .physical-execution { margin:26px 0 0; padding:20px 0 4px; border-top:1px solid rgba(179,211,233,.16); }
+    .physical-execution-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+    .physical-module { min-width:0; padding:15px; border:1px solid rgba(174,212,237,.14); background:rgba(3,10,17,.28); }
+    .physical-module-title { color:#dcecf7; font:10px "IBM Plex Mono",monospace; letter-spacing:.16em; margin-bottom:12px; }
+    .fasting-protocol {
+      position:relative; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin:0 0 17px; padding:13px 14px; border:1px solid rgba(121,223,255,.28);
+      background:linear-gradient(110deg,rgba(18,54,72,.42),rgba(5,15,23,.72) 72%);
+      box-shadow:inset 3px 0 0 rgba(121,223,255,.72),0 8px 24px rgba(0,0,0,.16);
+    }
+    .fasting-protocol::after { content:""; position:absolute; width:110px; height:110px; right:-45px; top:-62px; border-radius:50%; background:rgba(91,207,244,.1); filter:blur(22px); pointer-events:none; }
+    .fasting-ratio { color:#a9eaff; font:600 20px "Space Grotesk",sans-serif; letter-spacing:.02em; white-space:nowrap; }
+    .fasting-details { display:grid; gap:4px; text-align:right; }
+    .fasting-label { color:#8bdfff; font:8px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; }
+    .fasting-window { color:#c3d4df; font:10px "IBM Plex Mono",monospace; letter-spacing:.04em; }
+    @media(max-width:420px) { .fasting-protocol { padding:11px 10px; } .fasting-ratio { font-size:18px; } .fasting-window { font-size:9px; } }
+    .physical-check-row { display:flex; align-items:center; gap:9px; color:#c3d2de; font:11px "Space Grotesk",sans-serif; }
+    .physical-check-row input { accent-color:#79dfff; width:14px; height:14px; }
+    .adherence-value { color:#9deaff; font:500 24px "Space Grotesk",sans-serif; margin-top:10px; }
+    .adherence-caption,.workout-caption { color:#8199ac; font:8px "IBM Plex Mono",monospace; margin-top:5px; }
+    .physical-meter { height:3px; margin-top:9px; background:rgba(174,212,237,.15); }
+    .physical-meter-fill { height:100%; background:#79dfff; }
+    .workout-count { color:#e7f4fc; font:500 22px "Space Grotesk",sans-serif; margin:4px 0 9px; }
+    .workout-actions { display:flex; gap:8px; align-items:center; }
+    .workout-actions button { padding:8px 10px; color:#cbe9f8; border:1px solid rgba(125,207,241,.3); background:rgba(35,79,104,.2); font:8px "IBM Plex Mono",monospace; cursor:pointer; }
+    .workout-history { margin-top:10px; display:grid; gap:5px; color:#9eb2c2; font:8px "IBM Plex Mono",monospace; }
+    @media(max-width:650px) { .physical-execution-grid { grid-template-columns:1fr; } }
+    @media(prefers-reduced-motion:reduce) { .dashboard::before { animation:none; } }
+
+
+    /* Winter Arc — quiet, dark, spacious presentation */
+    .dashboard { background:#020407; padding:clamp(30px,6vw,92px); }
+    .command-center { display:block !important; width:min(100%,1500px); min-height:100vh; margin:0 auto; padding:0 0 100px; }
+    .arc-header { display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; gap:42px 28px; min-height:0; padding:28px 0 0; border:0; }
+    .arc-brand { gap:17px; }
+    .arc-mark { color:rgba(157,211,239,.58); font-size:27px; text-shadow:none; }
+    .arc-wordmark { color:#dce8f2; font-size:15px; letter-spacing:.42em; font-weight:400; }
+    .arc-submark { color:#536575; font-size:8px; letter-spacing:.3em; }
+    .arc-start-date { color:#718393; letter-spacing:.16em; white-space:nowrap; }
+    .arc-header-motto { color:#526273; font-size:8px; letter-spacing:.2em; line-height:1.9; }
+    .performance-strip { grid-column:1/-1; display:block; overflow:hidden; width:100%; margin:0; padding:12px 0; border:0; border-top:1px solid rgba(150,183,207,.09); border-bottom:1px solid rgba(150,183,207,.09); background:transparent; }
+    .ticker-track { display:flex; width:max-content; animation:arcTicker 58s linear infinite; }
+    .ticker-set { display:flex; align-items:center; flex:0 0 auto; gap:clamp(38px,6vw,100px); padding-right:clamp(38px,6vw,100px); }
+    .ticker-item { color:#566879; font:8px "IBM Plex Mono",monospace; letter-spacing:.2em; white-space:nowrap; }
+    .ticker-item b { color:#a7c4d8; font:500 10px "Space Grotesk",sans-serif; letter-spacing:.04em; margin-left:8px; }
+    @keyframes arcTicker { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+    .performance-strip:hover .ticker-track { animation-play-state:paused; }
+    .command-center > .command-grid { display:grid; grid-column:auto; grid-row:auto; grid-template-columns:minmax(0,1fr) 270px; gap:clamp(50px,8vw,130px); align-items:start; margin-top:clamp(90px,12vh,170px); }
+    .command-grid > .map-column { padding:0; }
+    .mission-card { margin:0; padding:28px 0 35px; border:0; background:transparent; }
+    .mission-title { margin:30px 0 20px; color:#dbe8f2; font-size:clamp(30px,4vw,48px); letter-spacing:.28em; font-weight:300; }
+    .mission-copy { color:#748595; letter-spacing:.2em; }
+    .branch-grid { margin-top:clamp(75px,11vh,145px); gap:clamp(35px,7vw,105px); }
+    .branch-card { background:rgba(4,8,13,.38); border-color:rgba(145,180,204,.18); box-shadow:none; }
+    .branch-card:hover,.branch-card.active { background:rgba(8,17,25,.55); border-color:rgba(130,195,225,.48); box-shadow:none; }
+    .sector-detail { margin-top:clamp(55px,8vh,100px); border-color:rgba(145,180,204,.12); background:rgba(4,8,13,.24); }
+    .physical-execution { margin-top:35px; padding-top:30px; border-color:rgba(145,180,204,.1); }
+    .physical-module { padding:22px 18px; border-color:rgba(145,180,204,.1); background:rgba(3,7,11,.2); }
+    .goal-card { padding:24px 20px; }
+    .command-grid > .board-wrap { padding-top:0; }
+    .board-heading { letter-spacing:.08em; font-weight:400; }
+    .board-topline { margin-bottom:42px; color:#526273; }
+    @media(max-width:900px) {
+      .dashboard { padding:28px 22px; }
+      .command-center > .command-grid { grid-template-columns:1fr; gap:55px; margin-top:75px; }
+      .arc-header { gap:32px 18px; }
+      .branch-grid { margin-top:65px; }
+    }
+    @media(max-width:600px) {
+      .dashboard { padding:24px 16px; }
+      .arc-header { gap:28px 12px; }
+      .arc-wordmark { font-size:12px; }
+      .arc-header-motto { font-size:7px; }
+      .ticker-set { gap:32px; padding-right:32px; }
+      .ticker-track { animation-duration:48s; }
+      .command-center > .command-grid { margin-top:65px; }
+      .branch-grid { margin-top:55px; padding:0 5px; gap:15px; }
+    }
+
+
+    /* Align the campaign map and execution panel on the same desktop baseline. */
+    @media(min-width:901px) {
+      .command-center > .command-grid {
+        align-items:start !important;
+        margin-top:clamp(55px,7vh,90px) !important;
+      }
+      .command-grid > .map-column {
+        align-self:start !important;
+        padding-top:0 !important;
+        margin-top:0 !important;
+      }
+      .command-grid > .board-wrap {
+        align-self:start !important;
+        padding-top:0 !important;
+        margin-top:0 !important;
+      }
+      .map-column > .mission-card {
+        margin-top:0 !important;
+        padding-top:0 !important;
+      }
+    }
+
+
+    /* True top alignment: remove the map hero's inherited circular/centered sizing. */
+    @media(min-width:981px) {
+      .command-center > .command-grid {
+        display:grid !important;
+        grid-template-columns:minmax(0,4fr) minmax(250px,1fr) !important;
+        align-items:start !important;
+        gap:clamp(28px,4vw,64px) !important;
+        margin-top:clamp(55px,7vh,90px) !important;
+        min-height:max(1180px,100vh) !important;
+      }
+      .command-grid > .map-column,
+      .command-grid > .board-wrap {
+        grid-row:1 !important;
+        align-self:start !important;
+        margin-top:0 !important;
+      }
+      .command-grid > .map-column { padding:0 !important; min-width:0; }
+      .command-grid > .board-wrap {
+        padding:0 20px 28px !important;
+        border-right:1px solid rgba(184,215,237,.16) !important;
+        border-left:1px solid rgba(184,215,237,.16) !important;
+        box-sizing:border-box;
+      }
+      .map-column > .mission-card {
+        display:block !important;
+        width:100% !important;
+        min-height:0 !important;
+        height:auto !important;
+        aspect-ratio:auto !important;
+        justify-self:stretch !important;
+        align-items:initial !important;
+        justify-content:initial !important;
+        margin:0 !important;
+        padding:0 0 24px !important;
+        border-radius:0 !important;
+        text-align:left !important;
+      }
+      .map-column > .mission-card > * { position:static !important; }
+      .map-column > .mission-card .mission-title { margin-top:22px !important; }
+    }
+
+
+    /* Smooth ticker: keep the repeated strip on a dedicated compositor layer. */
+    .performance-strip { contain:layout paint; }
+    .ticker-track {
+      width:max-content;
+      display:flex;
+      flex-wrap:nowrap;
+      transform:translate3d(0,0,0);
+      backface-visibility:hidden;
+      will-change:transform;
+      animation:arcTicker 72s linear infinite;
+    }
+    .ticker-set {
+      display:flex;
+      flex:0 0 auto;
+      white-space:nowrap;
+    }
+    @keyframes arcTicker {
+      from { transform:translate3d(0,0,0); }
+      to { transform:translate3d(-50%,0,0); }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      .ticker-track { animation:none; transform:none; }
+      .ticker-set[aria-hidden="true"] { display:none; }
+    }
+
+
+    /* Core branches — precision technical modules, replacing circular bubbles. */
+    .branch-grid {
+      display:grid !important;
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+      gap:clamp(22px,4vw,56px) !important;
+      align-items:stretch;
+    }
+    .branch-card {
+      position:relative !important;
+      display:flex !important;
+      flex-direction:column !important;
+      align-items:flex-start !important;
+      justify-content:flex-start !important;
+      justify-self:stretch !important;
+      width:100% !important;
+      min-width:0;
+      min-height:205px !important;
+      height:auto !important;
+      aspect-ratio:auto !important;
+      padding:25px 24px 22px !important;
+      border:1px solid rgba(142,184,211,.17) !important;
+      border-left:2px solid rgba(112,190,225,.42) !important;
+      border-radius:2px !important;
+      text-align:left !important;
+      background:linear-gradient(135deg,rgba(10,19,28,.78),rgba(3,8,13,.62)) !important;
+      box-shadow:none !important;
+      transform:none !important;
+      transition:border-color .22s ease,background .22s ease !important;
+    }
+    .branch-card::before {
+      content:none !important;
+      display:none !important;
+    }
+    .branch-card::after {
+      content:"";
+      position:absolute;
+      top:0; right:0;
+      width:34px; height:34px;
+      border-top:1px solid rgba(135,198,229,.24);
+      border-right:1px solid rgba(135,198,229,.24);
+      pointer-events:none;
+    }
+    .branch-card:hover,.branch-card.active {
+      border-color:rgba(130,195,225,.48) !important;
+      border-left-color:#82d6f5 !important;
+      background:linear-gradient(135deg,rgba(13,28,40,.9),rgba(4,10,16,.78)) !important;
+      box-shadow:inset 0 0 24px rgba(90,170,210,.045) !important;
+      transform:none !important;
+    }
+    .branch-index {
+      color:#718da3 !important;
+      font:8px "IBM Plex Mono",monospace !important;
+      letter-spacing:.2em !important;
+      text-align:left !important;
+    }
+    .branch-name {
+      margin:24px 0 9px !important;
+      color:#e2edf5 !important;
+      font-size:clamp(17px,1.6vw,22px) !important;
+      font-weight:500 !important;
+      letter-spacing:.16em !important;
+      text-align:left !important;
+    }
+    .branch-description {
+      min-height:0 !important;
+      max-width:290px;
+      color:#8195a6 !important;
+      font:10px/1.6 "IBM Plex Mono",monospace !important;
+      text-align:left !important;
+    }
+    .branch-card .sector-track {
+      width:100% !important;
+      height:2px !important;
+      margin-top:auto !important;
+      padding-top:0;
+      background:rgba(157,194,218,.13) !important;
+    }
+    .branch-meta {
+      width:100%;
+      display:flex !important;
+      justify-content:space-between !important;
+      align-items:center;
+      margin-top:10px !important;
+      color:#70879a !important;
+      font:8px "IBM Plex Mono",monospace !important;
+      text-align:left !important;
+    }
+    .branch-meta span { display:block !important; }
+    .branch-meta strong { color:#9deaff !important; font-size:12px !important; }
+    @media(max-width:650px) {
+      .branch-grid { grid-template-columns:1fr !important; gap:13px !important; }
+      .branch-card {
+        min-height:160px !important;
+        padding:21px 19px 18px !important;
+      }
+      .branch-name { margin-top:18px !important; font-size:17px !important; }
+      .branch-description { max-width:none; font-size:9px !important; }
+    }
+
+  
+    /* Monochrome mountain environment */
+    .landing {
+      background:
+        linear-gradient(180deg, rgba(3,5,8,.30) 0%, rgba(3,5,8,.34) 48%, rgba(3,5,8,.62) 100%),
+        url("./Stormy%20Monochrome%20Mountain%20Peaks.png") center 58% / cover no-repeat,
+        #070a0f;
+    }
+    .dashboard {
+      background:
+        linear-gradient(180deg, rgba(3,5,8,.76) 0%, rgba(3,5,8,.68) 48%, rgba(3,5,8,.80) 100%),
+        url("./Stormy%20Monochrome%20Mountain%20Peaks.png") center 58% / cover fixed no-repeat,
+        #030405;
+      background-attachment: scroll, fixed, scroll;
+    }
+    @media (max-width: 700px) {
+      .landing { background-position: center, center, center; }
+      .dashboard {
+        background-image:
+          linear-gradient(180deg, rgba(3,5,8,.80), rgba(3,5,8,.78)),
+          url("./Stormy%20Monochrome%20Mountain%20Peaks.png"),
+          none;
+        background-position: center, 58% center, center;
+        background-size: cover;
+        background-attachment: scroll;
+      }
+    }
+
+  
+    /* Use the uploaded photograph only; remove the old SVG mountain illustration. */
+    .dashboard::before {
+      content: none !important;
+      background: none !important;
+      animation: none !important;
+    }
+    .notes-wrap { padding:18px 20px 16px; }
+    .notes-wrap textarea {
+      display:block; width:100%; min-height:132px; resize:vertical;
+      padding:14px; border:1px solid rgba(169,215,255,.18);
+      background:rgba(3,8,14,.72); color:#dceeff;
+      font:12px/1.7 "Space Grotesk",sans-serif; outline:none;
+    }
+    .notes-wrap textarea:focus { border-color:rgba(130,205,255,.55); }
+    .notes-wrap textarea::placeholder { color:#617487; }
+    .notes-footer { display:flex; justify-content:space-between; gap:12px; margin-top:9px; color:#71869a; font:9px "IBM Plex Mono",monospace; letter-spacing:.08em; text-transform:uppercase; }
+    @media (max-width:600px) { .notes-wrap { padding:15px; } }
+    .scratchpad-panel {
+      margin: 24px 0 28px;
+      border: 1px solid rgba(174,204,231,.16);
+      background: rgba(9,14,20,.78);
+    }
+    .scratchpad-panel .notes-wrap { padding: 14px 18px 15px; }
+    .scratchpad-panel textarea { min-height: 104px; }
+    .bottom-scratchpad { width:min(100%,1320px); margin:38px auto 30px; grid-column:1 / -1; justify-self:center; }
+    .bottom-scratchpad .notes-wrap { padding:20px 22px 18px; }
+    .capital-terminal { margin-top:14px; border:1px solid rgba(145,180,204,.16); background:rgba(4,10,16,.58); }
+    .capital-terminal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-bottom:1px solid rgba(145,180,204,.13); }
+    .capital-terminal-label { color:#a9c4d8; font:600 10px "IBM Plex Mono",monospace; letter-spacing:.14em; }
+    .capital-terminal-state { color:#71899c; font:8px "IBM Plex Mono",monospace; letter-spacing:.1em; }
+    .capital-terminal .goal-card { padding:16px 18px; }
+    .capital-terminal .goal-card:last-child { border-bottom:0; }
+    .capital-terminal .milestone { font-size:10px; }
+    .capital-terminal .milestone input { accent-color:#8bd4ff; }
+    .map-scratchpad { margin:42px 0 24px; border:0; border-top:1px solid rgba(150,183,207,.13); background:transparent; }
+    .map-scratchpad .panel-header { padding:16px 0 10px; border:0; color:#a9c4d8; }
+    .map-scratchpad .notes-wrap { padding:8px 0 0; }
+    .map-scratchpad textarea { min-height:180px; background:rgba(3,8,14,.34); border-color:rgba(150,183,207,.14); }
+    @media(max-width:600px) {
+      .financial-ladder-panel { margin:18px 0 0; padding:0; }
+      .financial-ladder-image { max-height:none; }
+      .map-scratchpad { margin:30px 0 20px; }
+      .financial-ladder-heading { padding:14px; align-items:flex-start; flex-direction:column; gap:6px; }
+    }
+    .bottom-scratchpad textarea { display:block; width:100%; min-height:260px; resize:vertical; padding:16px; color:#dceeff; background:rgba(3,8,13,.82); border:1px solid rgba(169,215,255,.2); font:13px/1.65 "Space Grotesk",sans-serif; }
+    .bottom-scratchpad textarea:focus { outline:none; border-color:rgba(130,205,255,.55); box-shadow:0 0 18px rgba(93,164,218,.08); }
+    @media (max-width:600px) {
+      .scratchpad-panel { margin: 20px 0 24px; }
+      .scratchpad-panel .notes-wrap { padding: 12px; }
+    }
+
+    /* Arc library homepage — keep it above the existing Winter Arc screens. */
+    #arcHome {
+      position:fixed; inset:0; z-index:30; overflow-y:auto;
+      padding:clamp(22px,5vw,64px);
+      background:linear-gradient(90deg,rgba(3,7,11,.88) 0%,rgba(3,7,11,.64) 48%,rgba(3,7,11,.36) 100%),linear-gradient(180deg,rgba(3,7,11,.28) 0%,rgba(3,7,11,.58) 100%),url("./Lone%20Pawn%20at%20Sunset.png") center center / cover no-repeat,#030609;
+      color:#e8f3ff; opacity:1; visibility:visible;
+    }
+    .home-shell { width:min(100%,1120px); min-height:calc(100svh - 2 * clamp(22px,5vw,64px)); margin:0 auto; display:flex; flex-direction:column; }
+    .home-topline { display:flex; justify-content:space-between; align-items:center; gap:18px; color:#71869a; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
+    .home-brand { color:#dceeff; font:600 13px "IBM Plex Mono",monospace; letter-spacing:.2em; }
+    .home-ticker { overflow:hidden; width:100%; margin:28px 0 0; padding:13px 0; border-top:1px solid rgba(150,183,207,.12); border-bottom:1px solid rgba(150,183,207,.12); }
+    .home-ticker-track { display:flex; width:max-content; animation:arcTicker 58s linear infinite; }
+    .home-ticker-set { display:flex; align-items:center; flex:0 0 auto; gap:clamp(38px,6vw,100px); padding-right:clamp(38px,6vw,100px); }
+    .home-ticker-item { color:#566879; font:8px "IBM Plex Mono",monospace; letter-spacing:.2em; white-space:nowrap; }
+    .home-ticker-item b { color:#a7c4d8; font:500 10px "Space Grotesk",sans-serif; letter-spacing:.04em; margin-left:8px; }
+    .home-command-row { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-top:32px; width:100%; }
+    .home-nav { display:inline-flex; align-items:center; align-self:flex-start; flex:0 0 auto; gap:5px; width:max-content; max-width:100%; margin-top:0; padding:5px; border:1px solid rgba(164,202,229,.16); border-radius:999px; background:rgba(5,13,20,.48); box-shadow:0 10px 32px rgba(0,0,0,.18),inset 0 1px 0 rgba(220,240,255,.04); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+    .home-tab { position:relative; display:inline-flex; align-items:center; gap:9px; min-height:34px; padding:0 17px; border:1px solid transparent; border-radius:999px; background:transparent; color:rgba(195,216,232,.62); font:9px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; transition:color .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease; }
+    .home-tab::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; opacity:.65; box-shadow:0 0 8px currentColor; }
+    .home-tab::after { content:none; }
+    .home-tab[aria-current="page"] { color:#e8f6ff; border-color:rgba(126,202,241,.22); background:linear-gradient(180deg,rgba(90,160,197,.20),rgba(40,91,122,.13)); box-shadow:inset 0 1px 0 rgba(222,245,255,.08),0 0 18px rgba(63,157,203,.10); }
+    .home-tab[aria-current="page"]::before { color:#8edcff; opacity:1; }
+    .home-tab:hover { color:#f0f8ff; background:rgba(116,177,210,.10); }
+    .home-tab:focus-visible { outline:2px solid rgba(142,220,255,.75); outline-offset:3px; }
+    .home-content { padding:clamp(28px,4vh,42px) 0 48px; }
+    .home-kicker { margin:0 0 12px; color:#74899d; font:9px "IBM Plex Mono",monospace; letter-spacing:.2em; text-transform:uppercase; }
+    .home-heading { margin:0; color:#e8f3ff; font-size:clamp(2.4rem,7vw,5.2rem); line-height:1; letter-spacing:-.07em; font-weight:500; }
+    .home-intro { max-width:540px; margin:18px 0 0; color:#8295a8; font-size:14px; line-height:1.7; }
+    .three-year-plan { position:relative; top:auto; right:auto; flex:0 1 650px; width:min(650px,calc(100% - 120px)); margin:0; padding:17px 20px 18px; border:1px solid rgba(151,190,218,.13); border-radius:12px; background:linear-gradient(115deg,rgba(8,19,29,.58),rgba(7,13,20,.34)); box-shadow:0 14px 40px rgba(0,0,0,.14),inset 0 1px 0 rgba(220,240,255,.035); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); overflow:hidden; }
+    .three-year-plan::before { content:""; position:absolute; inset:0 auto 0 0; width:1px; background:linear-gradient(180deg,transparent,#79c9ee 24%,#79c9ee 76%,transparent); opacity:.7; }
+    .three-year-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; }
+    .three-year-kicker { color:#80b9d6; font:7px "IBM Plex Mono",monospace; letter-spacing:.18em; text-transform:uppercase; }
+    .three-year-title { margin:5px 0 0; color:#e4f0fa; font:500 16px "Space Grotesk",sans-serif; letter-spacing:-.035em; }
+    .three-year-period { color:#657d91; font:7px "IBM Plex Mono",monospace; letter-spacing:.12em; white-space:nowrap; }
+    .three-year-goals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; }
+    .three-year-goal { min-height:54px; padding:2px 10px 0; border-left:1px solid rgba(151,190,218,.12); }
+    .three-year-goal:first-child { padding-left:0; border-left:0; }
+    .three-year-number { color:#6c9ab7; font:7px "IBM Plex Mono",monospace; letter-spacing:.1em; }
+    .three-year-label { margin-top:7px; color:#d5e2ed; font:500 10px/1.35 "Space Grotesk",sans-serif; letter-spacing:-.01em; }
+        @media(max-width:850px) { .home-command-row { align-items:flex-start; gap:14px; } .three-year-plan { flex-basis:560px; width:calc(100% - 110px); } .three-year-goals { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:12px; } .three-year-goal:nth-child(3) { padding-left:0; border-left:0; } }
+    @media(max-width:600px) { .home-command-row { align-items:stretch; flex-direction:column; gap:16px; } .home-nav { align-self:flex-start; } .three-year-plan { flex:none; width:100%; margin:0; padding:16px; } .three-year-heading { align-items:flex-start; flex-direction:column; gap:6px; } .three-year-goals { grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:14px; } .three-year-goal:nth-child(3) { padding-left:0; border-left:0; } .three-year-goal:nth-child(4) { padding-left:10px; border-left:1px solid rgba(151,190,218,.12); } .three-year-label { font-size:11px; } }
+    .home-arc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:14px; margin-top:42px; }
+    .home-arc-grid { max-height:1200px; opacity:1; overflow:hidden; transition:max-height .38s ease,opacity .28s ease,margin-top .38s ease; }
+    body.arcs-collapsed .home-arc-grid { max-height:0; opacity:0; margin-top:0; pointer-events:none; }
+    @media(prefers-reduced-motion:reduce) { .home-arc-grid { transition:none; } }
+    .home-arc-card { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; width:260px; max-width:100%; min-height:148px; padding:16px 18px; border:1px solid rgba(174,204,231,.24); border-radius:12px; background:linear-gradient(180deg,rgba(3,7,11,.08) 0%,rgba(3,7,11,.30) 38%,rgba(3,7,11,.90) 100%),url("./Stormy%20Monochrome%20Mountain%20Peaks.png") center 58% / cover no-repeat,#070a0f; color:#e8f3ff; text-align:left; cursor:pointer; transition:border-color .2s ease,transform .2s ease,filter .2s ease; }\n    .home-arc-card > span { position:relative; z-index:1; text-shadow:0 2px 12px rgba(0,0,0,.7); }
+    .home-arc-card:hover,.home-arc-card:focus-visible { outline:none; border-color:rgba(169,215,255,.65); filter:brightness(1.12); transform:translateY(-2px); }
+    .home-card-index { color:#70869b; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; }
+    .home-card-title { margin:10px 0 5px; color:#e4f1fc; font-size:19px; font-weight:500; letter-spacing:-.04em; }
+    .home-card-year { display:inline-block; margin-left:5px; color:#9bbbd0; font:8px "IBM Plex Mono",monospace; letter-spacing:.12em; vertical-align:middle; }
+    .home-card-description { color:#8295a8; font:9px "IBM Plex Mono",monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .home-card-open { margin-top:auto; padding-top:12px; color:#a9d7ff; font:8px "IBM Plex Mono",monospace; letter-spacing:.14em; text-transform:uppercase; }
+    .home-footer { margin-top:auto; padding-top:50px; color:#4f6274; font:8px "IBM Plex Mono",monospace; letter-spacing:.16em; text-transform:uppercase; }
+    body.arc-selected #arcHome { opacity:0; visibility:hidden; pointer-events:none; transition:opacity .45s ease,visibility .45s ease; }
+    /* Prevent the legacy Winter Arc landing screen from flashing beneath the home fade. */
+    body.arc-selected .landing { opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transition:none !important; }
+    @media(max-width:600px) { .home-topline { align-items:flex-start; flex-direction:column; } .home-nav { margin-top:30px; } .home-arc-card { min-height:140px; } }
+
+  </style>
+</head>
+<body>
+
+  <main id="arcHome" aria-label="Arc home">
+    <div class="home-shell">
+      <div class="home-topline"><div class="home-brand">ARC SYSTEM</div><div>Personal Operating System / Home</div></div>
+      <div class="home-ticker" aria-label="Year Two performance ticker">
+        <div class="home-ticker-track">
+          <div class="home-ticker-set">
+            <span class="home-ticker-item">NUT <b data-mirror="tickerNutrition">—</b></span>
+            <span class="home-ticker-item">TRN <b data-mirror="tickerTraining">—</b></span>
+            <span class="home-ticker-item">W AVG <b data-mirror="weeklyAverage">—</b></span>
+            <span class="home-ticker-item">M AVG <b data-mirror="monthlyAverage">—</b></span>
+            <span class="home-ticker-item">Y AVG <b data-mirror="yearlyAverage">—</b></span>
+          </div>
+          <div class="home-ticker-set" aria-hidden="true">
+            <span class="home-ticker-item">NUT <b data-mirror="tickerNutrition">—</b></span>
+            <span class="home-ticker-item">TRN <b data-mirror="tickerTraining">—</b></span>
+            <span class="home-ticker-item">W AVG <b data-mirror="weeklyAverage">—</b></span>
+            <span class="home-ticker-item">M AVG <b data-mirror="monthlyAverage">—</b></span>
+            <span class="home-ticker-item">Y AVG <b data-mirror="yearlyAverage">—</b></span>
+          </div>
+        </div>
+      </div>
+<div class="home-command-row">
+      <nav class="home-nav" aria-label="The Ascension navigation">
+        <button class="home-tab" id="toggleArcs" type="button" aria-current="page" aria-expanded="true" aria-controls="homeArcGrid">The Ascension</button>
+      </nav>
+        <section class="three-year-plan" aria-labelledby="threeYearTitle">
+          <div class="three-year-heading">
+            <div><div class="three-year-kicker">Three-year progression / personal standard</div><h2 class="three-year-title" id="threeYearTitle">The Ascension</h2></div>
+            <div class="three-year-period">FOUR OUTCOMES · ONE DIRECTION</div>
+          </div>
+          <div class="three-year-goals">
+            <div class="three-year-goal"><div class="three-year-number">01 / MIND</div><div class="three-year-label">Become an Investing Master</div></div>
+            <div class="three-year-goal"><div class="three-year-number">02 / FREEDOM</div><div class="three-year-label">Eliminate All Non-Mortgage Debt</div></div>
+            <div class="three-year-goal"><div class="three-year-number">03 / WEALTH</div><div class="three-year-label">Build a $100K Net Worth</div></div>
+            <div class="three-year-goal"><div class="three-year-number">04 / PHYSIQUE</div><div class="three-year-label">Reach 170 lb at 10% Body Fat</div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="home-content" aria-labelledby="homeHeading">
+        <p class="home-kicker">The progression</p>
+        <h1 class="home-heading" id="homeHeading">Chapters</h1>
+        <p class="home-intro">Select a chapter to enter its dedicated system.</p>
+        <div class="home-arc-grid" id="homeArcGrid">
+          <button class="home-arc-card" id="openWinterArc" type="button">
+            <span class="home-card-index">CHAPTER / 02</span>
+            <span class="home-card-title">Year Two</span>
+            <span class="home-card-description">Discipline · Consistency · Progress</span>
+            <span class="home-card-open">Open Year Two&nbsp; →</span>
+          </button>
+          <button class="home-arc-card" id="openYearTwo" type="button">
+            <span class="home-card-index">CHAPTER / 02</span>
+            <span class="home-card-title">Year Two</span>
+            <span class="home-card-description">Discipline · Consistency · Progress</span>
+            <span class="home-card-open">Open Year Two&nbsp; →</span>
+          </button>
+        </div>
+      </section>
+      <footer class="home-footer">ARC SYSTEM · ALL SYSTEMS IN ONE PLACE</footer>
+    </div>
+  </main>
+
+  <main class="landing" id="landing">
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="particles" aria-hidden="true"></div>
+    <div class="system-readout left" aria-label="System status">
+      <div class="readout-line"><span class="readout-dot"></span><span class="system-label">System</span> / Standby</div>
+      <div>Environment / Active</div>
+    </div>
+    <div class="system-readout right" aria-label="Season information">
+      <div>Arc Protocol / 02</div>
+      <div>Season / Winter</div>
+    </div>
+    <section class="frame" aria-label="Year Two entrance">
+      <p class="eyebrow">Personal Performance System</p>
+      <h1>Year Two</h1>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="motto">Discipline &nbsp;·&nbsp; Consistency &nbsp;·&nbsp; Progress</p>
+      <a class="enter" href="#dashboard" id="enterArc">
+        <span>Enter Year Two</span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+    <div class="coordinates">W / A — SEASON 01</div>
+  </main>
+  <main class="dashboard" id="dashboard" aria-label="Year Two dashboard">
+    <section class="command-center">
+      <header class="arc-header">
+        <div class="arc-brand"><span class="arc-mark" aria-hidden="true">△</span><div><div class="arc-wordmark">YEAR TWO</div><div class="arc-submark">THE CAMPAIGN <span class="arc-start-date">· BEGAN 01-01-27</span></div></div></div>
+        <div class="arc-header-motto">DISCIPLINE BUILDS<br/>FREEDOM</div>
+        <div class="performance-strip" aria-label="Weekly adherence and performance averages">
+          <div class="ticker-track">
+            <div class="ticker-set">
+              <span class="ticker-item">NUT <b id="tickerNutrition">—</b></span>
+              <span class="ticker-item">TRN <b id="tickerTraining">—</b></span>
+              <span class="ticker-item">W AVG <b id="weeklyAverage">—</b></span>
+              <span class="ticker-item">M AVG <b id="monthlyAverage">—</b></span>
+              <span class="ticker-item">Y AVG <b id="yearlyAverage">—</b></span>
+            </div>
+            <div class="ticker-set" aria-hidden="true">
+              <span class="ticker-item">NUT <b data-mirror="tickerNutrition">—</b></span>
+              <span class="ticker-item">TRN <b data-mirror="tickerTraining">—</b></span>
+              <span class="ticker-item">W AVG <b data-mirror="weeklyAverage">—</b></span>
+              <span class="ticker-item">M AVG <b data-mirror="monthlyAverage">—</b></span>
+              <span class="ticker-item">Y AVG <b data-mirror="yearlyAverage">—</b></span>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div class="command-grid" id="overview">
+        <section class="map-column" aria-label="Winter Arc mission map">
+          <div class="mission-card">
+            <button class="mantra-toggle" id="mantraToggle" type="button" aria-expanded="false" aria-controls="mantraCopy"><span class="toggle-mark" aria-hidden="true">+</span><span class="toggle-label">READ DAILY MOTTO</span></button>
+            <div class="mantra-copy" id="mantraCopy" hidden>
+              <p><strong>First:</strong> I will acquire 200k in 2027.</p>
+              <p><strong>Second:</strong> I will give my best to all VRV service calls and provide excellent service.</p>
+              <p><strong>Third:</strong> I will obtain this by January 1st 2028.</p>
+              <p><strong>Fourth:</strong> I will work every weekend possible and be on call as much as possible. I will scrap any material I find. If I am falling short on the goal, I will look for sides jobs to pick up.</p>
+              <p><strong>Fifth:</strong> I will obtain 200k per year in my job as a VRV technician. I will give my all to every service call to make a name for my self. I intend to take every on call and every weekend available to obtain the 200k mark.</p>
+              <p><strong>Sixth:</strong> READ TWICE DAILY. OUT LOUD. RIGHT WHEN YOU WAKE UP AND BEFORE BED. AS YOU READ. SEE AND FEEL AND BELIEVE YOURSELF ALREADY IN POSSESSION OF THE MONEY.</p>
+            </div>
+            <div class="mission-progress"><span>Overall progression</span><strong id="mainProgressValue">0%</strong></div>
+            <div class="mission-track"><div class="mission-fill" id="mainProgressFill"></div></div>
+          </div>
+          <div class="branch-connect">↓ &nbsp; TWO CORE BRANCHES &nbsp; ↓</div>
+          <div class="branch-grid">
+            <button class="branch-card active" type="button" data-sector="physical" aria-expanded="true">
+              <div class="branch-index">01 / CORE BRANCH</div><h3 class="branch-name">PHYSICAL</h3>
+              <div class="branch-description">Build and maintain a strong, healthy body.</div>
+              <div class="sector-track"><div class="sector-fill" id="physicalCardFill"></div></div>
+              <div class="branch-meta"><span>SECTOR PROGRESS</span><strong id="physicalCardValue">0%</strong></div>
+            </button>
+            <button class="branch-card" type="button" data-sector="financial" aria-expanded="false">
+              <div class="branch-index">02 / CORE BRANCH</div><h3 class="branch-name">FINANCIAL</h3>
+              <div class="branch-description">Build financial security through disciplined execution.</div>
+              <div class="sector-track"><div class="sector-fill" id="financialCardFill"></div></div>
+              <div class="branch-meta"><span>SECTOR PROGRESS</span><strong id="financialCardValue">0%</strong></div>
+            </button>
+          </div>
+          <section class="sector-detail" id="sectorDetail" aria-live="polite"><span id="campaignProgress"></span></section>
+          <section class="scratchpad-panel map-scratchpad" aria-label="Idea pad">
+            <div class="panel-header">Idea Pad</div>
+            <div class="notes-wrap">
+              <textarea id="dailyNotes" maxlength="5000" rows="8" placeholder="Jot down ideas, reminders, or things to revisit..."></textarea>
+              <div class="notes-footer"><span>Personal scratchpad · saves automatically</span><span id="notesCount">0 / 5000</span></div>
+            </div>
+          </section>
+        </section>
+        <section class="board-wrap" id="dailyOperations" aria-label="Daily execution">
+          <div class="board-topline"><span>Daily Operations</span><span>Execution Log</span></div>
+      <h2 class="board-heading">Daily Task Board</h2>
+      <p class="board-subtitle">Execute the fundamentals. Record the work.</p>
+      
+      <div class="board-controls">
+        <label class="date-control">Active date <input type="date" id="taskDate" /></label>
+        <span class="progress-label" id="progressLabel">0 / 5 COMPLETE</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <section class="weight-panel" aria-label="Morning weight tracker">
+        <div class="panel-header">Morning Weight</div>
+        <div class="weight-entry"><label for="morningWeight">Today's weight</label><div class="weight-input-line"><input id="morningWeight" type="number" min="50" max="700" step="0.1" inputmode="decimal" placeholder="e.g. 198.4" /><span>lb</span><button id="saveWeight" type="button">Save</button></div></div>
+        <div class="weight-summary" id="weightSummary">No weigh-ins recorded yet</div>
+        <svg class="weight-chart" id="weightChart" viewBox="0 0 320 92" role="img" aria-label="Morning weight history chart"></svg>
+        <div class="weight-chart-caption" id="weightChartCaption">History appears as you log daily weigh-ins</div>
+        <div class="panel-header">Daily Performance Rating</div>
+        <div class="rating-input-wrap">
+          <label for="dailyRating">Rate today / 1–10</label>
+          <input id="dailyRating" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="—" />
+          <span class="rating-hint">Saved by date · used in rolling averages</span>
+        </div>
+        <div style="padding:0 20px 18px">
+          <div class="investing-editor">
+            <input id="investingInput" type="text" maxlength="120" aria-label="Investing priority" placeholder="Define today's investing task..." />
+            <button id="saveInvesting" type="button">Save task</button>
+          </div>
+        </div>
+        <div style="padding:0 20px 18px">
+          <div class="investing-editor">
+            <input id="sideTaskInput" type="text" maxlength="120" aria-label="One-time side task" placeholder="Add a task for this date only..." />
+            <button id="saveSideTask" type="button">Add task</button>
+          </div>
+        </div>
+      </section>
+      <section class="task-panel" aria-label="Daily tasks">
+        <div class="panel-header">Daily Foundation</div>
+        <div id="dailyTasks"></div>
+        <div class="panel-header">Investing Priority</div>
+        <div class="task-row" id="investingRow">
+          <input class="task-check" type="checkbox" id="investingCheck" aria-label="Complete investing priority" />
+          <div class="task-copy">
+            <div class="task-name" id="investingName">Set today's investing priority</div>
+            <div class="task-time">Research / Strategy / Execution</div>
+          </div>
+          <span class="task-tag">Daily</span>
+        </div>
+        <div class="panel-header">One-Time Side Tasks</div>
+        <div id="sideTasks"></div>
+      </section>
+      <button class="log-day" id="logDay" type="button">Confirm &amp; Log Day →</button>
+      <div class="log-status" id="logStatus" aria-live="polite"></div>
+      <p class="board-foot">COMPLETIONS AND RATINGS SAVE BY DATE. LOG DAY TO ARCHIVE THE DAILY RESULT AND ADVANCE TO THE NEXT DATE.</p>
+      <div class="reading-library-divider" aria-label="Reading library">
+      <section class="book-panel current-book-panel" aria-label="Current book">
+        <div class="book-panel-top"><div class="panel-header">Currently Reading</div><span class="book-count" id="currentBookStatus">NO ACTIVE BOOK</span></div>
+        <div class="current-book-form">
+          <button id="currentBookTitleToggle" class="book-title-toggle current-book-title-toggle" type="button" aria-expanded="false">No active book — add a title</button>
+          <div class="current-book-footer"><span id="currentBookSaveStatus" class="book-feedback" role="status" aria-live="polite">NOTES SAVE AUTOMATICALLY</span><button id="completeCurrentBook" type="button">Mark Complete &amp; Add to Completed Books</button></div>
+        </div>
+      </section>
+      <section class="book-panel" aria-label="Completed books">
+        <div class="book-panel-top"><div class="panel-header">Completed Books</div><span class="book-count" id="bookCount">0 BOOKS</span></div>
+        <div class="book-form" id="bookForm">
+          <input id="bookTitleInput" type="text" maxlength="160" placeholder="Book title" aria-label="Book title" />
+          <input id="bookRatingInput" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="1–10" aria-label="Book rating from 1 to 10" />
+          <button id="addBookButton" type="button">Add book</button>
+        </div>
+        <div class="book-feedback" id="bookFeedback" role="status" aria-live="polite"></div>
+        <div class="book-list" id="bookList" aria-live="polite"><div class="book-empty">Your completed reading will be recorded here.</div></div>
+      </section>
+      </div>
+
+        </section>
+      </div>
+
+    </section>
+  </main>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="boot-screen" id="bootScreen" aria-hidden="true">
+    <div class="boot-copy">Initializing Year Two</div>
+  </div>
+  <script>
+    // Year Two is a separate data chapter. Seed its continuity records exactly once.
+    (() => {
+      const copies = [
+        ["winterArcCampaignV1","yearTwoCampaignV1"],
+        ["winterArcFinancialFreedomLadderV1","yearTwoFinancialFreedomLadderV1"],
+        ["winterArcScratchpadV1","yearTwoScratchpadV1"],
+        ["winterArcCompletedBooksV1","yearTwoCompletedBooksV1"],
+        ["winterArcCurrentBookV1","yearTwoCurrentBookV1"]
+      ];
+      for (const [sourceKey,targetKey] of copies) {
+        if (localStorage.getItem(targetKey) !== null) continue;
+        const sourceValue = localStorage.getItem(sourceKey);
+        if (sourceValue !== null) localStorage.setItem(targetKey,sourceValue);
+      }
+    })();
+  </script>
+  <script>
+    function updateDocumentTitle() {
+      const inWinterArc = location.hash === "#winter-arc" || location.hash === "#dashboard";
+      document.title = "Systems";
+    }
+    updateDocumentTitle();
+
+    const openWinterArcButton = document.getElementById("openWinterArc");
+    function initializeWinterArc() {
+      // Hide the Systems home, run the boot sequence, and enter the dashboard directly.
+      document.body.classList.add("arc-selected", "initializing", "entered");
+      history.replaceState(null, "", "#dashboard");
+      updateDocumentTitle();
+      window.setTimeout(() => {
+        document.body.classList.remove("initializing");
+      }, 1100);
+    }
+    openWinterArcButton.addEventListener("click", () => { window.location.href = "index.html"; });
+    document.getElementById("openYearTwo").addEventListener("click", initializeWinterArc);
+    document.getElementById("openYearTwo").addEventListener("click", () => {
+      window.location.href = "year-two.html";
+    });
+    const toggleArcsButton = document.getElementById("toggleArcs");
+    toggleArcsButton.addEventListener("click", () => {
+      const collapsed = document.body.classList.toggle("arcs-collapsed");
+      toggleArcsButton.setAttribute("aria-expanded", String(!collapsed));
+    });
+    const enterButton = document.getElementById("enterArc");
+    const cursorGlow = document.getElementById("cursorGlow");
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      window.addEventListener("pointermove", (event) => {
+        cursorGlow.style.left = event.clientX + "px";
+        cursorGlow.style.top = event.clientY + "px";
+        document.body.classList.add("cursor-active");
+      }, { passive: true });
+      document.addEventListener("pointerleave", () => {
+        document.body.classList.remove("cursor-active");
+      });
+    }
+    enterButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      initializeWinterArc();
+    });
+    window.addEventListener("hashchange", () => {
+      if (location.hash !== "#dashboard") document.body.classList.remove("entered");
+      updateDocumentTitle();
+    });
+
+
+    // Shared Arc performance registry. Each Arc registers its own daily-record source.
+    // Pool underlying observations across Arcs; never average already-averaged Arc scores.
+    const ARC_GLOBAL_SOURCES = [
+      { id:"winter-arc", storageKey:"yearTwoDailyTasksV1", trainingStart:"2026-11-12", trainingWeekdays:[0,4] }
+    ];
+    function readArcGlobalRecords() {
+      return ARC_GLOBAL_SOURCES.map(source => {
+        let records = {};
+        try {
+          const parsed = JSON.parse(localStorage.getItem(source.storageKey) || "{}");
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) records = parsed;
+        } catch (error) { console.warn("Could not read global metrics for " + source.id, error); }
+        return { ...source, records };
+      });
+    }
+    function globalMetricRatings(sources) {
+      return sources.flatMap(source => Object.entries(source.records)
+        .filter(([date,record]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && record &&
+          record.rating !== null && record.rating !== "" &&
+          Number.isInteger(Number(record.rating)) && Number(record.rating) >= 1 && Number(record.rating) <= 10)
+        .map(([date,record]) => ({date,value:Number(record.rating),sourceId:source.id})));
+    }
+    function globalMetricNutrition(sources,todayKey) {
+      let followed=0, expected=0;
+      sources.forEach(source => {
+        const dates=Object.keys(source.records).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          Object.prototype.hasOwnProperty.call(source.records[date] || {},"nutritionFollowed") && date<=todayKey).sort();
+        if (!dates.length) return;
+        const start=new Date(dates[0]+"T12:00:00"), end=new Date(todayKey+"T12:00:00");
+        expected+=Math.max(0,Math.round((end-start)/86400000)+1);
+        followed+=Object.keys(source.records).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          date>=dates[0] && date<=todayKey && source.records[date] && source.records[date].nutritionFollowed).length;
+      });
+      return expected ? Math.round(followed/expected*100)+"%" : "—";
+    }
+    function globalMetricTraining(sources,todayKey) {
+      let completed=0, scheduled=0;
+      sources.forEach(source => {
+        if (!source.trainingStart || todayKey<source.trainingStart) return;
+        const start=new Date(source.trainingStart+"T12:00:00"), end=new Date(todayKey+"T12:00:00");
+        for(let day=new Date(start);day<=end;day.setDate(day.getDate()+1)) {
+          if(!source.trainingWeekdays.includes(day.getDay())) continue;
+          scheduled++;
+          const record=source.records[localDateString(day)] || {};
+          if(record.workoutDone || (Array.isArray(record.workouts) && record.workouts.length>0)) completed++;
+        }
+      });
+      return scheduled ? Math.round(completed/scheduled*100)+"%" : "—";
+    }
+    function publishArcGlobalMetrics() {
+      const sources=readArcGlobalRecords(), ratings=globalMetricRatings(sources), todayKey=localDateString();
+      const payload={nutrition:globalMetricNutrition(sources,todayKey),training:globalMetricTraining(sources,todayKey),ratings,updatedAt:new Date().toISOString()};
+      try { localStorage.setItem("yearTwoGlobalMetricsV1",JSON.stringify(payload)); }
+      catch(error) { console.warn("Could not cache global Arc metrics.",error); }
+      const set=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value;};
+      set("tickerNutrition",payload.nutrition);
+      set("tickerTraining",payload.training);
+      document.querySelectorAll("[data-mirror]").forEach(node=>{const source=document.getElementById(node.dataset.mirror);if(source)node.textContent=source.textContent;});
+      return payload;
+    }
+
+    // Daily task records are stored locally by date; history is never reset.
+    const TASK_STORAGE_KEY = "yearTwoDailyTasksV1";
+    const taskDate = document.getElementById("taskDate");
+    const dailyTasksEl = document.getElementById("dailyTasks");
+    const progressLabel = document.getElementById("progressLabel");
+    const progressFill = document.getElementById("progressFill");
+    const investingCheck = document.getElementById("investingCheck");
+    const investingRow = document.getElementById("investingRow");
+    const investingName = document.getElementById("investingName");
+    const investingInput = document.getElementById("investingInput");
+    const logDayButton = document.getElementById("logDay");
+    const logStatus = document.getElementById("logStatus");
+    const sideTasksEl = document.getElementById("sideTasks");
+    const sideTaskInput = document.getElementById("sideTaskInput");
+    const morningWeightInput = document.getElementById("morningWeight");
+    const saveWeightButton = document.getElementById("saveWeight");
+    const weightSummary = document.getElementById("weightSummary");
+    const weightChart = document.getElementById("weightChart");
+    const weightChartCaption = document.getElementById("weightChartCaption");
+    const defaultTasks = [
+      { id: "wake", name: "Wake up — 5:00 AM sharp", time: "STRICT • 5:00 AM" },
+      { id: "water", name: "Drink 16 oz of water", time: "Morning" },
+      { id: "morningMotto", name: "Morning Motto", time: "Read aloud after waking" },
+      { id: "nightlyMotto", name: "Nightly Motto", time: "Read aloud before bed" },
+      { id: "spending", name: "Update spending tracker", time: "Daily finance check" },
+      { id: "investSystems", name: "Execute all investing systems", time: "Daily system execution" },
+      { id: "review", name: "Complete end-of-day review", time: "Evening closeout" },
+      { id: "mtpiUpdate", name: "Update All Systems", time: "DAILY SYSTEM UPDATE" },
+      { id: "endOfWeekReview", name: "End Of Week Review", time: "Sunday night review", repeatWeekday: 0 },
+      { id: "endOfMonthReview", name: "End Of Month Review", time: "Monthly closeout", repeatMonthEnd: true },
+      { id: "endOfYearReview", name: "End Of Year Review", time: "Year-end review", repeatYearEnd: true }
+    ];
+    function tasksForDate(date) {
+      return defaultTasks.filter(task => {
+        const [year, month, dayOfMonth] = date.split("-").map(Number);
+        if (task.repeatYearEnd) return month === 12 && dayOfMonth === 31;
+        if (task.repeatMonthEnd) return dayOfMonth === new Date(Date.UTC(year, month, 0)).getUTCDate();
+        if (Number.isInteger(task.repeatWeekday)) {
+          return new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay() === task.repeatWeekday;
+        }
+        if (!task.repeatEveryDays) return true;
+        const day = value => {
+          const [y,m,d] = value.split("-").map(Number);
+          return Date.UTC(y,m-1,d);
+        };
+        const elapsed = Math.round((day(date) - day(task.startDate)) / 86400000);
+        return elapsed >= 0 && elapsed % task.repeatEveryDays === 0;
+      });
+    }
+    function localDateString(date = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(date);
+      const part = type => parts.find(item => item.type === type).value;
+      return part("year") + "-" + part("month") + "-" + part("day");
+    }
+    function readTaskData() {
+      try { return JSON.parse(localStorage.getItem(TASK_STORAGE_KEY) || "{}"); }
+      catch (error) { return {}; }
+    }
+    let taskData = readTaskData();
+    function saveTaskData() {
+      try { localStorage.setItem(TASK_STORAGE_KEY, JSON.stringify(taskData)); }
+      catch (error) { console.warn("Could not save task data in this browser.", error); }
+    }
+
+    // One-time coherence cleanup requested for the Winter Arc reset.
+    // Remove nutrition tracking for 2026-11-02 through 2026-11-08, and clear
+    // all prior workout completion records until training is intentionally restarted.
+    const COHERENCE_CLEANUP_KEY = "yearTwoCoherenceCleanup20261114";
+    if (!localStorage.getItem(COHERENCE_CLEANUP_KEY)) {
+      for (const [date, record] of Object.entries(taskData)) {
+        if (!record || typeof record !== "object") continue;
+        if (date >= "2026-11-02" && date <= "2026-11-08") {
+          delete record.nutritionFollowed;
+        }
+        delete record.workoutDone;
+        delete record.workouts;
+      }
+      saveTaskData();
+      localStorage.setItem(COHERENCE_CLEANUP_KEY, "1");
+    }
+    function recordFor(date) {
+      if (!taskData[date]) taskData[date] = { completed: {}, investing: "", sideTasks: [] };
+      if (!Array.isArray(taskData[date].sideTasks)) taskData[date].sideTasks = [];
+      return taskData[date];
+    }
+    function renderWeightHistory() {
+      const entries = Object.entries(taskData)
+        .filter(([date, record]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Number(record && record.weight)) && Number(record.weight) > 0)
+        .sort(([a],[b]) => a.localeCompare(b));
+      const recent = entries.slice(-30);
+      weightChart.replaceChildren();
+      if (!recent.length) {
+        weightSummary.textContent = "No weigh-ins recorded yet";
+        weightChartCaption.textContent = "History appears as you log daily weigh-ins";
+        return;
+      }
+      const values=recent.map(([,record])=>Number(record.weight));
+      const latest=values[values.length-1], first=Number(entries[0][1].weight), change=latest-first;
+      weightSummary.textContent="LATEST  "+latest.toFixed(1)+" LB   ·   "+(change>0?"+":"")+change.toFixed(1)+" LB SINCE FIRST RECORDED WEIGH-IN";
+      const min=Math.min(...values), max=Math.max(...values), range=Math.max(max-min,1);
+      const points=values.map((value,index)=>[recent.length===1?160:8+index*304/(recent.length-1),8+(max-value)/range*66]);
+      const ns="http://www.w3.org/2000/svg", line=document.createElementNS(ns,"polyline");
+      line.setAttribute("points",points.map(p=>p.join(",")).join(" ")); line.setAttribute("fill","none");
+      line.setAttribute("stroke","#79dfff"); line.setAttribute("stroke-width","2"); line.setAttribute("stroke-linecap","round"); line.setAttribute("stroke-linejoin","round");
+      weightChart.append(line);
+      const last=points[points.length-1], dot=document.createElementNS(ns,"circle");
+      dot.setAttribute("cx",last[0]); dot.setAttribute("cy",last[1]); dot.setAttribute("r","3.5"); dot.setAttribute("fill","#dff7ff"); weightChart.append(dot);
+      weightChartCaption.textContent=entries.length+" TOTAL WEIGH-INS · CHART SHOWS LAST "+recent.length+" · "+recent[0][0]+" TO "+recent[recent.length-1][0];
+    }
+    function renderTasks() {
+      const date = taskDate.value;
+      const record = recordFor(date);
+      dailyTasksEl.replaceChildren();
+      const activeTasks = tasksForDate(date);
+      activeTasks.forEach((task) => {
+        const row = document.createElement("label");
+        row.className = "task-row" + (record.completed[task.id] ? " done" : "");
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "task-check";
+        check.checked = Boolean(record.completed[task.id]);
+        check.setAttribute("aria-label", "Complete " + task.name);
+        check.addEventListener("change", () => {
+          record.completed[task.id] = check.checked;
+          saveTaskData();
+          renderTasks();
+        });
+        const copy = document.createElement("span");
+        copy.className = "task-copy";
+        const name = document.createElement("span");
+        name.className = "task-name";
+        name.textContent = task.name;
+        const time = document.createElement("span");
+        time.className = "task-time";
+        time.textContent = task.time;
+        copy.append(name, document.createElement("br"), time);
+        const tag = document.createElement("span");
+        tag.className = "task-tag";
+        tag.textContent = task.repeatYearEnd ? "Every December 31" : (task.repeatMonthEnd ? "Last day of every month" : (Number.isInteger(task.repeatWeekday) ? "Every Sunday" : (task.repeatEveryDays ? "Every 3 days" : "Daily")));
+        row.append(check, copy, tag);
+        dailyTasksEl.append(row);
+      });
+      sideTasksEl.replaceChildren();
+      record.sideTasks.forEach((task) => {
+        const row = document.createElement("div");
+        row.className = "side-task-row" + (task.completed ? " done" : "");
+        const check = document.createElement("input");
+        check.type = "checkbox";
+        check.className = "task-check";
+        check.checked = Boolean(task.completed);
+        check.setAttribute("aria-label", "Complete " + task.name);
+        check.addEventListener("change", () => {
+          task.completed = check.checked;
+          saveTaskData();
+          renderTasks();
+        });
+        const copy = document.createElement("span");
+        copy.className = "task-copy";
+        const name = document.createElement("span");
+        name.className = "task-name";
+        name.textContent = task.name;
+        const time = document.createElement("span");
+        time.className = "task-time";
+        time.textContent = "One-time · " + date;
+        copy.append(name, document.createElement("br"), time);
+        const tag = document.createElement("span");
+        tag.className = "task-tag";
+        tag.textContent = "Side task";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "side-task-delete";
+        remove.textContent = "Delete";
+        remove.setAttribute("aria-label", "Delete side task " + task.name);
+        remove.addEventListener("click", () => {
+          record.sideTasks = record.sideTasks.filter(item => item.id !== task.id);
+          saveTaskData();
+          renderTasks();
+        });
+        row.append(check, copy, tag, remove);
+        sideTasksEl.append(row);
+      });
+      const investingText = record.investing || (date === "2026-11-04" ? "Find 3 additional LTPI indicators" : "");
+      investingName.textContent = investingText || "Set today's investing priority";
+      investingInput.value = record.investing || (date === "2026-11-04" ? "Find 3 additional LTPI indicators" : "");
+      morningWeightInput.value = Number.isFinite(Number(record.weight)) && Number(record.weight) > 0 ? String(record.weight) : "";
+      renderWeightHistory();
+      dailyRating.value = Number.isInteger(Number(record.rating)) && Number(record.rating) >= 1 && Number(record.rating) <= 10 ? String(record.rating) : "";
+      investingCheck.checked = Boolean(record.completed.investing);
+      investingRow.classList.toggle("done", investingCheck.checked);
+      const total = activeTasks.length + 1 + record.sideTasks.length;
+      const complete = activeTasks.filter(task => record.completed[task.id]).length + (record.completed.investing ? 1 : 0) + record.sideTasks.filter(task => task.completed).length;
+      progressLabel.textContent = complete + " / " + total + " COMPLETE";
+      progressFill.style.width = (complete / total * 100) + "%";
+      const latestLog = record.logs && record.logs.length ? record.logs[record.logs.length - 1] : null;
+      logDayButton.textContent = latestLog ? "Update Log & Advance →" : "Confirm & Log Day →";
+      logStatus.textContent = latestLog ? "Previously logged · " + new Date(latestLog.loggedAt).toLocaleString() : "Not yet logged for this date";
+    }
+    saveWeightButton.addEventListener("click", () => {
+      const value=Number(morningWeightInput.value);
+      if(!morningWeightInput.value.trim() || !Number.isFinite(value) || value<50 || value>700) {
+        morningWeightInput.setCustomValidity("Enter a valid weight between 50 and 700 lb."); morningWeightInput.reportValidity(); return;
+      }
+      morningWeightInput.setCustomValidity("");
+      const record=recordFor(taskDate.value); record.weight=Math.round(value*10)/10;
+      saveTaskData(); renderWeightHistory();
+      weightSummary.textContent="SAVED  "+record.weight.toFixed(1)+" LB  ·  "+taskDate.value;
+    });
+    taskDate.min = "2027-01-01";
+    taskDate.value = localDateString() < "2027-01-01" ? "2027-01-01" : localDateString();
+    taskDate.addEventListener("change", () => {
+      if (taskDate.value < "2027-01-01") taskDate.value = "2027-01-01";
+      renderTasks(); renderAverages(); renderCampaign();
+    });
+    logDayButton.addEventListener("click", () => {
+      const date = taskDate.value;
+      const record = recordFor(date);
+      const activeTasks = tasksForDate(date);
+      const total = activeTasks.length + 1 + record.sideTasks.length;
+      const complete = activeTasks.filter(task => record.completed[task.id]).length + (record.completed.investing ? 1 : 0) + record.sideTasks.filter(task => task.completed).length;
+      const snapshot = {
+        loggedAt: new Date().toISOString(),
+        completed: { ...record.completed },
+        investing: record.investing || (date === "2026-11-04" ? "Find 3 additional LTPI indicators" : ""),
+        sideTasks: record.sideTasks.map(task => ({ ...task })),
+        completedCount: complete,
+        totalCount: total,
+        completionPercent: Math.round(complete / total * 100),
+        rating: Number.isInteger(Number(record.rating)) ? Number(record.rating) : null,
+        weight: Number.isFinite(Number(record.weight)) && Number(record.weight) > 0 ? Number(record.weight) : null
+      };
+      if (!record.logs) record.logs = [];
+      record.logs.push(snapshot);
+      record.logged = true;
+      saveTaskData();
+      const next = new Date(date + "T12:00:00");
+      next.setDate(next.getDate() + 1);
+      taskDate.value = localDateString(next);
+      renderTasks();
+      renderAverages();
+      logStatus.textContent = "Previous day archived · " + snapshot.completionPercent + "% complete";
+    });
+    investingCheck.addEventListener("change", () => {
+      const record = recordFor(taskDate.value);
+      record.completed.investing = investingCheck.checked;
+      saveTaskData();
+      renderTasks();
+    });
+    document.getElementById("saveInvesting").addEventListener("click", () => {
+      const record = recordFor(taskDate.value);
+      record.investing = investingInput.value.trim();
+      saveTaskData();
+      renderTasks();
+    });
+    function addSideTask() {
+      const name = sideTaskInput.value.trim();
+      if (!name) return;
+      const record = recordFor(taskDate.value);
+      record.sideTasks.push({ id: "side-" + Date.now(), name, completed: false });
+      saveTaskData();
+      sideTaskInput.value = "";
+      renderTasks();
+      sideTaskInput.focus();
+    }
+    document.getElementById("saveSideTask").addEventListener("click", addSideTask);
+    sideTaskInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") addSideTask();
+    });
+    investingInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") document.getElementById("saveInvesting").click();
+    });
+
+    // Winter Arc campaign map. Milestones are editable completion records stored locally.
+    const CAMPAIGN_KEY = "yearTwoCampaignV1";
+    const defaultCampaign = {
+      physical: {
+        title:"PHYSICAL", description:"Reach 170 lbs while preserving muscle and building sustainable health habits.",
+        goals:[
+          {id:"weight",title:"Reach 170 lbs",description:"Reach the target weight while preserving muscle, then establish a sustainable maintenance routine.",milestones:["Define and record a starting weight baseline","Reach 190 lbs","Reach 180 lbs","Reach 170 lbs","Establish a sustainable maintenance routine"]}
+        ]
+      },
+      financial: {
+        title:"FINANCIAL", description:"Build financial capability through disciplined investing and education.",
+        goals:[
+          {id:"campus",title:"Become an Investing Master",description:"Progress through the Investing Campus curriculum and develop systems to an operational standard.",milestones:["Level 1 — SDCA (completed)","Level 1.5 — LTPI","Level 2 — MTPI","Level 3 — RSPS","Level 4 — Strategy Development","Level 5 — SOPS","Investing Autopsy Course"]}
+        ]
+      }
+    };
+    function readCampaign() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CAMPAIGN_KEY) || "null");
+        if (!saved || !saved.sectors) return structuredClone(defaultCampaign);
+        // Preserve existing user progress while allowing newly introduced defaults to be added safely.
+        for (const key of ["physical","financial"]) {
+          if (!saved.sectors[key]) saved.sectors[key] = structuredClone(defaultCampaign[key]);
+        }
+        saved.sectors.financial.goals = (saved.sectors.financial.goals || []).filter(goal => goal.id !== "macro" && goal.id !== "debt");
+        // Keep the Financial Freedom Ladder standalone and outside Winter Arc progression.
+        const oldLadder = saved.sectors.financial.goals.find(goal => goal.id === "freedom-ladder");
+        const ladderKey = "yearTwoFinancialFreedomLadderV1";
+        if (oldLadder && oldLadder.completed) {
+          let standaloneProgress = {};
+          try { standaloneProgress = JSON.parse(localStorage.getItem(ladderKey) || "{}"); } catch {}
+          localStorage.setItem(ladderKey,JSON.stringify({...oldLadder.completed,...standaloneProgress}));
+        }
+        saved.sectors.financial.goals = saved.sectors.financial.goals.filter(goal => goal.id !== "freedom-ladder");
+        const oldPhysicalGoals = saved.sectors.physical.goals || [];
+        const weightGoal = oldPhysicalGoals.find(goal => goal.id === "weight");
+        saved.sectors.physical = {
+          ...saved.sectors.physical,
+          title:"PHYSICAL",
+          description:"Reach 170 lbs while preserving muscle and building sustainable health habits.",
+          goals:[weightGoal ? {...weightGoal,title:"Reach 170 lbs",description:"Reach the target weight while preserving muscle, then establish a sustainable maintenance routine.",milestones:["Define and record a starting weight baseline","Reach 190 lbs","Reach 180 lbs","Reach 170 lbs","Establish a sustainable maintenance routine"]} : structuredClone(defaultCampaign.physical.goals[0])]
+        };
+        return saved.sectors;
+      } catch (error) { return structuredClone(defaultCampaign); }
+    }
+    const FINANCIAL_LADDER_KEY = "yearTwoFinancialFreedomLadderV1";
+    const financialLadderSteps = [
+      "Step 1 — Build a $1,000 emergency fund",
+      "Step 2 — Direct 5% of income to the emergency fund and the remaining income to the debt snowball",
+      "Step 3 — Invest 10% of all income and direct the remaining capital to a 3–6 month emergency fund",
+      "Step 4 — Invest 20% of income and direct the remaining capital to the vehicle fund",
+      "Step 5 — Invest 20% of income and direct the remaining capital to home improvements",
+      "Step 6 — Sell the current house and purchase a new house",
+      "Step 7 — All remaining capital allocated into portfolio"
+    ];
+    function readFinancialLadder() {
+      try { return JSON.parse(localStorage.getItem(FINANCIAL_LADDER_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    let financialLadderProgress = readFinancialLadder();
+    // Preserve Step 7 completion under its new label and discard the removed Step 8.
+    if (Object.prototype.hasOwnProperty.call(financialLadderProgress,"Step 7 — Continue investing 20% of income while paying off the mortgage")) {
+      if (!Object.prototype.hasOwnProperty.call(financialLadderProgress,"Step 7 — All remaining capital allocated into portfolio")) {
+        financialLadderProgress["Step 7 — All remaining capital allocated into portfolio"] = financialLadderProgress["Step 7 — Continue investing 20% of income while paying off the mortgage"];
+      }
+      delete financialLadderProgress["Step 7 — Continue investing 20% of income while paying off the mortgage"];
+      delete financialLadderProgress["Step 8 — Become completely debt-free"];
+      saveFinancialLadder();
+    } else if (Object.prototype.hasOwnProperty.call(financialLadderProgress,"Step 8 — Become completely debt-free")) {
+      delete financialLadderProgress["Step 8 — Become completely debt-free"];
+      saveFinancialLadder();
+    }
+    function saveFinancialLadder() {
+      try { localStorage.setItem(FINANCIAL_LADDER_KEY,JSON.stringify(financialLadderProgress)); }
+      catch (error) { console.warn("Could not save Financial Freedom Ladder progress.",error); }
+    }
+    let campaign = readCampaign();
+    function saveCampaign() {
+      try { localStorage.setItem(CAMPAIGN_KEY, JSON.stringify({sectors:campaign})); }
+      catch (error) { console.warn("Could not save campaign progress in this browser.", error); }
+    }
+    // Initialize the completed SDCA milestone once, without overwriting subsequent edits.
+    const campusGoal = campaign.financial.goals.find(goal => goal.id === "campus");
+    if (campusGoal && !campusGoal.completed) campusGoal.completed = {"Level 1 — SDCA (completed)":true};
+    saveCampaign();
+    let activeSector = "physical";
+    function milestoneDone(goal, milestone) {
+      return Boolean(goal.completed && goal.completed[milestone]);
+    }
+    function goalProgress(goal) {
+      return goal.milestones.length ? goal.milestones.filter(item => milestoneDone(goal,item)).length / goal.milestones.length * 100 : 0;
+    }
+    function sectorProgress(key) {
+      const goals = campaign[key].goals;
+      return goals.length ? goals.reduce((sum,goal) => sum + goalProgress(goal),0) / goals.length : 0;
+    }
+    function renderCampaign() {
+      const dashboard = document.querySelector(".dashboard");
+      dashboard.classList.toggle("physical-background", activeSector === "physical");
+      dashboard.classList.toggle("financial-background", activeSector === "financial");
+      // Moving ticker shows cumulative adherence from the first recorded entry through today.
+      const todayKey = localDateString();
+      publishArcGlobalMetrics();
+
+      const physical = sectorProgress("physical");
+      const financial = sectorProgress("financial");
+      const overall = (physical + financial) / 2;
+      document.getElementById("mainProgressValue").textContent = Math.round(overall) + "%";
+      document.getElementById("mainProgressFill").style.width = overall + "%";
+      for (const [key,value] of [["physical",physical],["financial",financial]]) {
+        document.getElementById(key+"CardValue").textContent = Math.round(value) + "%";
+        document.getElementById(key+"CardFill").style.width = value + "%";
+      }
+        document.querySelectorAll(".branch-card").forEach(button => {
+        const selected = button.dataset.sector === activeSector;
+        button.classList.toggle("active",selected);
+        button.setAttribute("aria-expanded",String(selected));
+      });
+      const sector = campaign[activeSector];
+      const progress = sectorProgress(activeSector);
+      const detail = document.getElementById("sectorDetail");
+      detail.replaceChildren();
+      const head = document.createElement("div");
+      head.className = "sector-detail-head";
+      const headCopy = document.createElement("div");
+      const eyebrow = document.createElement("div");
+      eyebrow.className = "micro-label";
+      eyebrow.textContent = "Sector objectives";
+      const title = document.createElement("h3");
+      title.className = "sector-detail-title";
+      title.textContent = sector.title;
+      headCopy.append(eyebrow,title);
+      const value = document.createElement("div");
+      value.className = "sector-detail-progress";
+      value.textContent = Math.round(progress) + "%";
+      head.append(headCopy,value);
+      detail.append(head);
+      const track = document.createElement("div");
+      track.className = "sector-track";
+      track.style.margin = "0";
+      const fill = document.createElement("div");
+      fill.className = "sector-fill";
+      fill.style.width = progress + "%";
+      track.append(fill);
+      detail.append(track);
+      let physicalMilestoneContainer = null;
+      if (activeSector === "physical") {
+        const execution = document.createElement("section");
+        execution.className = "physical-execution";
+        const executionTitle = document.createElement("div");
+        executionTitle.className = "micro-label";
+        executionTitle.textContent = "DAILY EXECUTION / WEEKLY CONSISTENCY";
+        execution.append(executionTitle);
+        const grid = document.createElement("div");
+        grid.className = "physical-execution-grid";
+        const selectedDate = dateFromKey(taskDate.value || localDateString());
+        const weekStart = new Date(selectedDate);
+        weekStart.setDate(weekStart.getDate() - ((weekStart.getDay()+6)%7));
+        const dateKey = date => localDateString(date);
+        const weekDates = [];
+        for (let day = new Date(weekStart); day <= selectedDate; day.setDate(day.getDate()+1)) weekDates.push(dateKey(day));
+        const nutritionCard = document.createElement("article");
+        nutritionCard.className = "physical-module";
+        const nutritionTitle = document.createElement("div");
+        nutritionTitle.className = "physical-module-title";
+        nutritionTitle.textContent = "NUTRITION ADHERENCE";
+        const fastingProtocol = document.createElement("div");
+        fastingProtocol.className = "fasting-protocol";
+        fastingProtocol.innerHTML = '<div class="fasting-ratio">18<span style="color:#6f91a6;font-size:13px"> : </span>6</div><div class="fasting-details"><div class="fasting-label">FASTING PROTOCOL</div><div class="fasting-window">2:00 PM — 8:00 PM EATING WINDOW</div></div>';
+        const nutritionDays = [];
+        for (let offset = 0; offset < 7; offset++) {
+          const date = new Date(weekStart);
+          date.setDate(date.getDate() + offset);
+          nutritionDays.push({date:dateKey(date),dayName:["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][offset]});
+        }
+        const nutritionChecks = document.createElement("div");
+        nutritionChecks.className = "nutrition-week-grid";
+        nutritionDays.forEach(day => {
+          const dayRecord = taskData[day.date] || {};
+          const label = document.createElement("label");
+          label.className = "physical-check-row nutrition-day-row";
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.checked = Boolean(dayRecord.nutritionFollowed);
+          check.addEventListener("change", () => {
+            const record = recordFor(day.date);
+            record.nutritionFollowed = check.checked;
+            saveTaskData();
+            renderCampaign();
+          });
+          const copy = document.createElement("span");
+          copy.textContent = day.dayName.toUpperCase() + " · " + day.date;
+          label.append(check,copy);
+          nutritionChecks.append(label);
+        });
+        const followedDays = nutritionDays.filter(day => Boolean(taskData[day.date] && taskData[day.date].nutritionFollowed)).length;
+        const adherence = Math.round(followedDays / 7 * 100);
+        const adherenceValue = document.createElement("div");
+        adherenceValue.className = "adherence-value";
+        adherenceValue.textContent = adherence + "%";
+        const adherenceBar = document.createElement("div");
+        adherenceBar.className = "physical-meter";
+        const adherenceFill = document.createElement("div");
+        adherenceFill.className = "physical-meter-fill";
+        adherenceFill.style.width = adherence + "%";
+        adherenceBar.append(adherenceFill);
+        const adherenceCaption = document.createElement("div");
+        adherenceCaption.className = "adherence-caption";
+        adherenceCaption.textContent = followedDays + " / 7 DAYS FOLLOWED · SELECTED WEEK";
+        const nutritionHistory = document.createElement("div");
+        nutritionHistory.className = "workout-history";
+        const nutritionHistoryTitle = document.createElement("div");
+        nutritionHistoryTitle.className = "workout-history-title";
+        nutritionHistoryTitle.textContent = "WEEKLY ADHERENCE HISTORY";
+        nutritionHistory.append(nutritionHistoryTitle);
+        for (let i = 0; i < 8; i++) {
+          const startDate = new Date(weekStart);
+          startDate.setDate(startDate.getDate() - i * 7);
+          const endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + 6);
+          const startString = dateKey(startDate);
+          const endString = dateKey(endDate);
+          const count = Array.from({length:7},(_,offset) => {
+            const date = new Date(startDate);
+            date.setDate(date.getDate() + offset);
+            const record = taskData[dateKey(date)];
+            return Boolean(record && record.nutritionFollowed);
+          }).filter(Boolean).length;
+          const hasEntries = Object.keys(taskData).some(key => key >= startString && key <= endString && taskData[key] && Object.prototype.hasOwnProperty.call(taskData[key],"nutritionFollowed"));
+          if (i === 0 || hasEntries) {
+            const line = document.createElement("div");
+            line.textContent = startString + " — " + endString + " · " + count + "/7 · " + Math.round(count/7*100) + "%";
+            nutritionHistory.append(line);
+          }
+        }
+        nutritionCard.append(nutritionTitle,fastingProtocol,nutritionChecks,adherenceValue,adherenceBar,adherenceCaption,nutritionHistory);
+        physicalMilestoneContainer = nutritionCard;
+        const workoutCard = document.createElement("article");
+        workoutCard.className = "physical-module";
+        const workoutTitle = document.createElement("div");
+        workoutTitle.className = "physical-module-title";
+        workoutTitle.textContent = "STRENGTH & CONDITIONING";
+        const workoutDays = [
+          {dayName:"Sunday",offset:6},
+          {dayName:"Thursday",offset:3}
+        ];
+        const workoutSlots = workoutDays.map(slot => {
+          const date = new Date(weekStart);
+          date.setDate(date.getDate() + slot.offset);
+          const dateString = dateKey(date);
+          const dayRecord = taskData[dateString] || {};
+          const legacyDone = Array.isArray(dayRecord.workouts) && dayRecord.workouts.length > 0;
+          return {...slot,date:dateString,done:Boolean(dayRecord.workoutDone || legacyDone)};
+        });
+        const completedSlots = workoutSlots.filter(slot => slot.done).length;
+        const workoutCount = document.createElement("div");
+        workoutCount.className = "workout-count";
+        workoutCount.textContent = completedSlots + " / 2 SESSIONS";
+        const workoutBar = document.createElement("div");
+        workoutBar.className = "physical-meter";
+        const workoutFill = document.createElement("div");
+        workoutFill.className = "physical-meter-fill";
+        workoutFill.style.width = (completedSlots / 2 * 100) + "%";
+        workoutBar.append(workoutFill);
+        const workoutCaption = document.createElement("div");
+        workoutCaption.className = "workout-caption";
+        workoutCaption.textContent = Math.round(completedSlots / 2 * 100) + "% WEEKLY ADHERENCE";
+        const schedule = document.createElement("div");
+        schedule.className = "workout-schedule";
+        workoutSlots.forEach(slot => {
+          const label = document.createElement("label");
+          label.className = "physical-check-row workout-check-row";
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.checked = slot.done;
+          check.addEventListener("change", () => {
+            const dayRecord = recordFor(slot.date);
+            dayRecord.workoutDone = check.checked;
+            saveTaskData();
+            renderCampaign();
+          });
+          const copy = document.createElement("span");
+          copy.textContent = slot.dayName.toUpperCase() + " · " + slot.date;
+          label.append(check,copy);
+          schedule.append(label);
+
+          const exerciseLog = document.createElement("div");
+          exerciseLog.className = "exercise-log";
+          const exerciseHeading = document.createElement("div");
+          exerciseHeading.className = "exercise-log-heading";
+          exerciseHeading.innerHTML = "<span>Exercise</span><span>Weight · lb</span>";
+          exerciseLog.append(exerciseHeading);
+          const exerciseNames = ["Chest Press","Row","Overhead Press","Lat Pulldown","Leg Press"];
+          const savedMetrics = (taskData[slot.date] && taskData[slot.date].exerciseMetrics) || {};
+          const status = document.createElement("div");
+          status.className = "exercise-log-status";
+          status.textContent = "WORKING WEIGHT SAVES AUTOMATICALLY";
+          exerciseLog.append(status);
+          exerciseNames.forEach(exerciseName => {
+            const row = document.createElement("div");
+            row.className = "exercise-log-row";
+            const name = document.createElement("span");
+            name.className = "exercise-log-name";
+            name.textContent = exerciseName;
+            const weightInput = document.createElement("input");
+            weightInput.type = "number"; weightInput.min = "0"; weightInput.step = "0.5";
+            weightInput.inputMode = "decimal"; weightInput.placeholder = "—";
+            weightInput.setAttribute("aria-label", exerciseName + " working weight in pounds");
+            const metric = savedMetrics[exerciseName] || {};
+            weightInput.value = metric.weight ?? "";
+            const saveMetric = () => {
+              const record = recordFor(slot.date);
+              if (!record.exerciseMetrics) record.exerciseMetrics = {};
+              const weight = weightInput.value.trim();
+              if (!weight) {
+                delete record.exerciseMetrics[exerciseName];
+                if (!Object.keys(record.exerciseMetrics).length) delete record.exerciseMetrics;
+              } else {
+                record.exerciseMetrics[exerciseName] = {weight:Number(weight)};
+              }
+              saveTaskData();
+              status.textContent = "SAVED · " + slot.date;
+            };
+            weightInput.addEventListener("change",saveMetric);
+            row.append(name,weightInput);
+            exerciseLog.append(row);
+          });
+          schedule.append(exerciseLog);
+        });
+        // Weekly working-weight chart: average logged weight only; time is not part of the calculation.
+        const workloadPanel = document.createElement("section");
+        workloadPanel.className = "workload-panel";
+        const workloadTitle = document.createElement("div");
+        workloadTitle.className = "workload-title";
+        workloadTitle.textContent = "WORKOUT WORKING WEIGHT";
+        const workloadSubtitle = document.createElement("div");
+        workloadSubtitle.className = "workload-subtitle";
+        workloadSubtitle.textContent = "TOTAL + INDIVIDUAL EXERCISE TRENDS · LB · LAST 12 WORKOUTS";
+        workloadPanel.append(workloadTitle,workloadSubtitle);
+        const workloadNames = ["Chest Press","Row","Overhead Press","Lat Pulldown","Leg Press"];
+        const workloadColors = ["#83d7ff","#f2b766","#a9a0ff","#75d6b1","#ff8f9b","#dceeff"];
+        // Per-workout records: total workload and exercise weights are charted separately.
+        const workoutPoints = Object.entries(taskData)
+          .filter(([date,record]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && record && record.exerciseMetrics)
+          .map(([date,record]) => [date,workloadNames.map(name => {
+            const weight = Number((record.exerciseMetrics[name] || {}).weight);
+            return Number.isFinite(weight) && weight > 0 ? weight : 0;
+          })])
+          .filter(([,values]) => values.some(value => value > 0))
+          .sort((a,b) => a[0].localeCompare(b[0]))
+          .slice(-12);
+        if (!workoutPoints.length) {
+          const empty = document.createElement("div");
+          empty.className = "workload-empty";
+          empty.textContent = "NO WORKING WEIGHTS LOGGED YET. ENTER WEIGHT FOR EACH EXERCISE AFTER EACH WORKOUT TO BUILD YOUR SESSION TREND.";
+          workloadPanel.append(empty);
+        } else {
+          const aggregate = workoutPoints.map(([,values]) => values.reduce((sum,value) => sum + value,0));
+          const svgNS = "http://www.w3.org/2000/svg";
+          const xAt=index => workoutPoints.length===1 ? 398 : 58+index*680/(workoutPoints.length-1);
+          const addChart=(title,subtitle,series,axisStep,axisLabelStep,axisMaxValue,ariaLabel)=>{
+            const heading=document.createElement("div");
+            heading.className="workload-title";
+            heading.style.marginTop=title==="TOTAL WORKLOAD"? "18px":"28px";
+            heading.textContent=title;
+            const sub=document.createElement("div");
+            sub.className="workload-subtitle";
+            sub.textContent=subtitle;
+            workloadPanel.append(heading,sub);
+            const svg=document.createElementNS(svgNS,"svg");
+            svg.setAttribute("class","workload-chart");
+            svg.setAttribute("viewBox","0 0 760 300");
+            svg.setAttribute("role","img");
+            svg.setAttribute("aria-label",ariaLabel);
+            const left=58,right=738,top=18,bottom=238;
+            const axisMax=Math.max(axisStep,Math.ceil(axisMaxValue/axisStep)*axisStep);
+            const yAt=value=>bottom-(value/axisMax)*(bottom-top);
+            const addSvg=(tag,attrs,textValue)=>{
+              const node=document.createElementNS(svgNS,tag);
+              Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,String(value)));
+              if(textValue!==undefined) node.textContent=textValue;
+              svg.append(node); return node;
+            };
+            for(let value=0;value<=axisMax;value+=axisStep){
+              const y=yAt(value);
+              addSvg("line",{x1:left,y1:y,x2:right,y2:y,stroke:"rgba(150,183,207,.15)","stroke-width":1});
+              if(value%axisLabelStep===0 || value===axisMax){
+                addSvg("text",{x:left-9,y:y+3,"text-anchor":"end",fill:"#a9bac9","font-size":13,"font-family":"IBM Plex Mono, monospace"},value.toLocaleString());
+              }
+            }
+            addSvg("line",{x1:left,y1:bottom,x2:right,y2:bottom,stroke:"rgba(150,183,207,.3)","stroke-width":1});
+            workoutPoints.forEach(([date],index)=>{
+              if(workoutPoints.length>8 && index%2!==0 && index!==workoutPoints.length-1) return;
+              addSvg("text",{x:xAt(index),y:bottom+20,"text-anchor":"middle",fill:"#a9bac9","font-size":13,"font-family":"IBM Plex Mono, monospace"},date.slice(5));
+            });
+            series.forEach(item=>{
+              const points=item.values.map((value,index)=>xAt(index)+","+yAt(value)).join(" ");
+              addSvg("polyline",{points,fill:"none",stroke:item.color,"stroke-width":item.width,"stroke-linecap":"round","stroke-linejoin":"round"});
+              item.values.forEach((value,index)=>addSvg("circle",{cx:xAt(index),cy:yAt(value),r:3,fill:item.color,stroke:"#071019","stroke-width":1}));
+            });
+            workloadPanel.append(svg);
+            const legend=document.createElement("div");
+            legend.className="workload-legend";
+            series.forEach(item=>{
+              const entry=document.createElement("div"); entry.className="workload-legend-item";
+              const swatch=document.createElement("span"); swatch.className="workload-legend-swatch"; swatch.style.background=item.color;
+              const label=document.createElement("span"); label.textContent=item.name;
+              entry.append(swatch,label); legend.append(entry);
+            });
+            workloadPanel.append(legend);
+          };
+          addChart(
+            "TOTAL WORKLOAD",
+            "SUM OF THE FIVE EXERCISE WORKING WEIGHTS · LB · LAST 12 WORKOUTS",
+            [{name:"TOTAL WORKLOAD",values:aggregate,color:workloadColors[5],width:3.5}],
+            50,100,Math.max(...aggregate),
+            "Per-workout total workload line chart in pounds"
+          );
+          addChart(
+            "INDIVIDUAL EXERCISES",
+            "WORKING WEIGHT PER EXERCISE · LB · LAST 12 WORKOUTS · 10 LB GRID",
+            workloadNames.map((name,index)=>({name,values:workoutPoints.map(([,values])=>values[index]),color:workloadColors[index],width:1.8})),
+            10,50,Math.max(10,...workloadNames.flatMap((name,index)=>workoutPoints.map(([,values])=>values[index]))),
+            "Per-workout individual exercise working-weight chart in pounds with 10 pound grid increments"
+          );
+          const note=document.createElement("div");
+          note.className="workload-note";
+          note.textContent="WORKLOAD IS THE SUM OF THE FIVE LOGGED EXERCISE WEIGHTS. INDIVIDUAL EXERCISES USE 10 LB GRID LINES WITH LABELS EVERY 50 LB TO KEEP THE AXIS READABLE. EACH POINT REPRESENTS ONE WORKOUT DATE.";
+          workloadPanel.append(note);
+        }
+        const workoutHistory = document.createElement("div");
+        workoutHistory.className = "workout-history";
+        const historyTitle = document.createElement("div");
+        historyTitle.className = "workout-history-title";
+        historyTitle.textContent = "WEEKLY ADHERENCE HISTORY";
+        workoutHistory.append(historyTitle);
+        const weekHistory = [];
+        const weekCursor = new Date(weekStart);
+        for (let i = 0; i < 8; i++) {
+          const startDate = new Date(weekCursor);
+          startDate.setDate(startDate.getDate() - i * 7);
+          const endDate = new Date(startDate);
+          endDate.setDate(endDate.getDate() + 6);
+          const startString = dateKey(startDate);
+          const endString = dateKey(endDate);
+          const done = [3,6].filter(offset => {
+            const day = new Date(startDate);
+            day.setDate(day.getDate() + offset);
+            const dayRecord = taskData[dateKey(day)] || {};
+            return Boolean(dayRecord.workoutDone || (Array.isArray(dayRecord.workouts) && dayRecord.workouts.length));
+          }).length;
+          if (i === 0 || done > 0 || Object.keys(taskData).some(key => key >= startString && key <= endString && taskData[key] && (Object.prototype.hasOwnProperty.call(taskData[key],"workoutDone") || Array.isArray(taskData[key].workouts)))) {
+            weekHistory.push({startString,endString,done});
+          }
+        }
+        weekHistory.forEach(week => {
+          const line = document.createElement("div");
+          line.textContent = week.startString + " — " + week.endString + " · " + week.done + "/2 · " + Math.round(week.done/2*100) + "%";
+          workoutHistory.append(line);
+        });
+        workoutCard.append(workoutTitle,workoutCount,workoutBar,workoutCaption,schedule,workloadPanel,workoutHistory);
+        grid.append(nutritionCard,workoutCard);
+        execution.append(grid);
+        detail.append(execution);
+      }
+      let goalContainer = physicalMilestoneContainer || detail;
+      if (activeSector === "financial") {
+        const terminal = document.createElement("section");
+        terminal.className = "capital-terminal";
+        const terminalHead = document.createElement("div");
+        terminalHead.className = "capital-terminal-head";
+        const terminalLabel = document.createElement("div");
+        terminalLabel.className = "capital-terminal-label";
+        terminalLabel.textContent = "CAPITAL ALLOCATION / PROGRESSION";
+        const terminalState = document.createElement("div");
+        terminalState.className = "capital-terminal-state";
+        terminalState.textContent = "FINANCIAL SYSTEM";
+        terminalHead.append(terminalLabel,terminalState);
+        terminal.append(terminalHead);
+        detail.append(terminal);
+        goalContainer = terminal;
+      }
+      sector.goals.forEach(goal => {
+        const card = document.createElement("article");
+        card.className = "goal-card";
+        const name = document.createElement("div");
+        name.className = "goal-title";
+        name.textContent = goal.title;
+        const description = document.createElement("div");
+        description.className = "goal-description";
+        description.textContent = goal.description;
+        const list = document.createElement("div");
+        list.className = "milestone-list";
+        goal.milestones.forEach(milestone => {
+          const label = document.createElement("label");
+          label.className = "milestone" + (milestoneDone(goal,milestone) ? " done" : "");
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.checked = milestoneDone(goal,milestone);
+          check.addEventListener("change",() => {
+            if (!goal.completed) goal.completed = {};
+            goal.completed[milestone] = check.checked;
+            saveCampaign();
+            renderCampaign();
+          });
+          const text = document.createElement("span");
+          text.textContent = milestone;
+          label.append(check,text);
+          list.append(label);
+        });
+        const meter = document.createElement("div");
+        meter.className = "goal-progress";
+        meter.textContent = Math.round(goalProgress(goal)) + "% milestone completion";
+        card.append(name,description,list,meter);
+        goalContainer.append(card);
+      });
+      if (activeSector === "financial") {
+        const ladder = document.createElement("section");
+        ladder.className = "capital-terminal";
+        const ladderHead = document.createElement("div");
+        ladderHead.className = "capital-terminal-head";
+        const ladderTitle = document.createElement("div");
+        ladderTitle.className = "capital-terminal-label";
+        ladderTitle.textContent = "FINANCIAL FREEDOM LADDER";
+        const ladderState = document.createElement("div");
+        ladderState.className = "capital-terminal-state";
+        ladderState.textContent = "STANDALONE · LONG-TERM PLAN";
+        ladderHead.append(ladderTitle,ladderState);
+        ladder.append(ladderHead);
+        const ladderIntro = document.createElement("div");
+        ladderIntro.className = "goal-description";
+        ladderIntro.style.padding = "14px 18px 0";
+        ladderIntro.textContent = "An independent, multi-year financial roadmap with its own progress tracking.";
+        ladder.append(ladderIntro);
+        const ladderList = document.createElement("div");
+        ladderList.className = "milestone-list";
+        ladderList.style.padding = "14px 18px 18px";
+        financialLadderSteps.forEach(step => {
+          const label = document.createElement("label");
+          label.className = "milestone" + (financialLadderProgress[step] ? " done" : "");
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.checked = Boolean(financialLadderProgress[step]);
+          check.addEventListener("change",() => {
+            financialLadderProgress[step] = check.checked;
+            saveFinancialLadder();
+            renderCampaign();
+          });
+          const copy = document.createElement("span");
+          copy.textContent = step;
+          label.append(check,copy);
+          ladderList.append(label);
+        });
+        ladder.append(ladderList);
+        goalContainer.append(ladder);
+      }
+    }
+    // Delegate the motto control once so it remains interactive across sector changes.
+    document.addEventListener("click", event => {
+      const mantraToggle = event.target.closest("#mantraToggle");
+      if (!mantraToggle) return;
+      const mantraCopy = document.getElementById("mantraCopy");
+      if (!mantraCopy) return;
+      const expanded = mantraToggle.getAttribute("aria-expanded") === "true";
+      mantraToggle.setAttribute("aria-expanded",String(!expanded));
+      mantraCopy.hidden = expanded;
+      mantraToggle.querySelector(".toggle-label").textContent = expanded ? "READ DAILY MOTTO" : "MINIMIZE MOTTO";
+      mantraToggle.querySelector(".toggle-mark").textContent = expanded ? "+" : "−";
+    });
+    document.querySelectorAll(".branch-card").forEach(button => {
+      button.addEventListener("click",() => {
+        activeSector = button.dataset.sector;
+        renderCampaign();
+      });
+    });
+    renderCampaign();
+
+    // Hierarchical ratings: daily ratings -> weekly means -> monthly means -> yearly means.
+    // The selected date determines which week, month, and year are displayed.
+    const dailyRating = document.getElementById("dailyRating");
+    function dateFromKey(key) {
+      return new Date(key + "T12:00:00");
+    }
+    function weekBounds(date) {
+      const start = new Date(date.getFullYear(),date.getMonth(),date.getDate());
+      start.setDate(start.getDate() - ((start.getDay()+6)%7));
+      const end = new Date(start);
+      end.setDate(end.getDate()+6);
+      return {start,end,startKey:localDateString(start),endKey:localDateString(end)};
+    }
+    function validDailyRatings() {
+      return Object.entries(taskData)
+        .filter(([date,record]) => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+          record.rating !== null && record.rating !== "" &&
+          Number.isInteger(Number(record.rating)) && Number(record.rating) >= 1 && Number(record.rating) <= 10)
+        .map(([date,record]) => ({date,value:Number(record.rating)}));
+    }
+    function mean(values) {
+      return values.length ? values.reduce((sum,value) => sum + value,0) / values.length : null;
+    }
+    function weeklyScores(ratings) {
+      const groups = new Map();
+      ratings.forEach(({date,value}) => {
+        const bounds = weekBounds(dateFromKey(date));
+        if (!groups.has(bounds.startKey)) groups.set(bounds.startKey,{...bounds,values:[]});
+        groups.get(bounds.startKey).values.push(value);
+      });
+      const result = new Map();
+      groups.forEach(group => result.set(group.startKey,{
+        ...group,
+        average:mean(group.values),
+        count:group.values.length
+      }));
+      return result;
+    }
+    function monthlyScores(weeks) {
+      const groups = new Map();
+      weeks.forEach(week => {
+        // A week is attributed to the calendar month in which it ends (Sunday).
+        const monthKey = week.endKey.slice(0,7);
+        if (!groups.has(monthKey)) groups.set(monthKey,[]);
+        groups.get(monthKey).push(week.average);
+      });
+      const result = new Map();
+      groups.forEach((values,key) => result.set(key,{average:mean(values),count:values.length}));
+      return result;
+    }
+    function renderAverages() {
+      const selectedDate=dateFromKey(taskDate.value || localDateString());
+      const selectedWeek=weekBounds(selectedDate);
+      const selectedMonth=taskDate.value.slice(0,7);
+      const selectedYear=taskDate.value.slice(0,4);
+      const global=publishArcGlobalMetrics();
+      const weeks=weeklyScores(global.ratings);
+      const months=monthlyScores(weeks);
+      const currentWeek=weeks.get(selectedWeek.startKey);
+      const currentMonth=months.get(selectedMonth);
+      const yearValues=[...months.entries()].filter(([month])=>month.startsWith(selectedYear)).map(([,entry])=>entry.average);
+      const currentYearAverage=mean(yearValues);
+      document.getElementById("weeklyAverage").textContent=currentWeek?currentWeek.average.toFixed(1)+"/10":"—";
+      document.getElementById("monthlyAverage").textContent=currentMonth?currentMonth.average.toFixed(1)+"/10":"—";
+      document.getElementById("yearlyAverage").textContent=currentYearAverage===null?"—":currentYearAverage.toFixed(1)+"/10";
+      document.querySelectorAll("[data-mirror]").forEach(node=>{const source=document.getElementById(node.dataset.mirror);if(source)node.textContent=source.textContent;});
+      document.getElementById("weeklyCount").textContent=currentWeek?currentWeek.count+(currentWeek.count===1?" DAILY RATING":" DAILY RATINGS"):"NO RATINGS THIS WEEK";
+      document.getElementById("monthlyCount").textContent=currentMonth?currentMonth.count+(currentMonth.count===1?" WEEK SCORE":" WEEK SCORES"):"NO WEEK SCORES THIS MONTH";
+      document.getElementById("yearlyCount").textContent=yearValues.length+(yearValues.length===1?" MONTH SCORE":" MONTH SCORES");
+    }    dailyRating.addEventListener("change",() => {
+      const value = dailyRating.value.trim();
+      const record = recordFor(taskDate.value);
+      if (value === "") delete record.rating;
+      else {
+        const parsed = Number(value);
+        if (!Number.isInteger(parsed) || parsed < 1 || parsed > 10) {
+          dailyRating.setCustomValidity("Enter a whole-number rating from 1 to 10.");
+          dailyRating.reportValidity();
+          return;
+        }
+        dailyRating.setCustomValidity("");
+        record.rating = parsed;
+      }
+      saveTaskData();
+      renderAverages();
+    });
+    const dailyNotes = document.getElementById("dailyNotes");
+    const notesCount = document.getElementById("notesCount");
+    const SCRATCHPAD_KEY = "yearTwoScratchpadV1";
+    // Preserve any notes already entered in the former date-based notes section.
+    let scratchpadText = localStorage.getItem(SCRATCHPAD_KEY);
+    if (scratchpadText === null) {
+      const previousNotes = Object.entries(taskData)
+        .filter(([,record]) => record && typeof record.notes === "string" && record.notes.trim())
+        .sort(([a],[b]) => a.localeCompare(b))
+        .map(([date,record]) => date + "\n" + record.notes);
+      scratchpadText = previousNotes.join("\n\n");
+      if (scratchpadText) localStorage.setItem(SCRATCHPAD_KEY, scratchpadText);
+    }
+    dailyNotes.value = scratchpadText || "";
+    if (notesCount) notesCount.textContent = dailyNotes.value.length + " / 5000";
+    dailyNotes.addEventListener("input", () => {
+      scratchpadText = dailyNotes.value;
+      if (notesCount) notesCount.textContent = dailyNotes.value.length + " / 5000";
+      try { localStorage.setItem(SCRATCHPAD_KEY, scratchpadText); }
+      catch (error) { console.warn("Could not save the idea pad in this browser.", error); }
+    });
+    renderTasks();
+    renderAverages();
+
+  </script>
+  <script>
+    // Isolated Completed Books controller: independent of the dashboard script.
+    (() => {
+      const key = "yearTwoCompletedBooksV1";
+      const titleInput = document.getElementById("bookTitleInput");
+      const ratingInput = document.getElementById("bookRatingInput");
+      const addButton = document.getElementById("addBookButton");
+      const list = document.getElementById("bookList");
+      const count = document.getElementById("bookCount");
+      const feedback = document.getElementById("bookFeedback");
+      const currentTitleToggle = document.getElementById("currentBookTitleToggle");
+      const currentStatus = document.getElementById("currentBookStatus");
+      const currentSaveStatus = document.getElementById("currentBookSaveStatus");
+      const completeCurrentButton = document.getElementById("completeCurrentBook");
+      const currentKey = "yearTwoCurrentBookV1";
+      if (!titleInput || !ratingInput || !addButton || !list || !count || !feedback ||
+          !currentTitleToggle || !currentStatus || !currentSaveStatus || !completeCurrentButton) {
+        console.error("Completed Books could not initialize: required elements are missing.");
+        return;
+      }
+
+      let books = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || "[]");
+        if (Array.isArray(saved)) {
+          books = saved.filter(book => book && typeof book.id === "string" && typeof book.title === "string")
+            .map(book => ({
+              id: book.id,
+              title: book.title,
+              rating: Number.isInteger(Number(book.rating)) && Number(book.rating) >= 1 && Number(book.rating) <= 10
+                ? Number(book.rating) : null,
+              sortDate: typeof book.sortDate === "string" ? book.sortDate : (typeof book.date === "string" ? book.date : ""),
+              notes: typeof book.notes === "string" ? book.notes : ""
+            }));
+        }
+      } catch (error) {
+        feedback.textContent = "COULD NOT READ SAVED BOOKS FROM THIS BROWSER.";
+        feedback.className = "book-feedback error";
+        console.error("Completed Books load failed:", error);
+      }
+
+      let currentBook = { title:"", notes:"" };
+      try {
+        const savedCurrent = JSON.parse(localStorage.getItem(currentKey) || "null");
+        if (savedCurrent && typeof savedCurrent === "object") {
+          currentBook = {
+            title: typeof savedCurrent.title === "string" ? savedCurrent.title : "",
+            notes: typeof savedCurrent.notes === "string" ? savedCurrent.notes : ""
+          };
+        }
+      } catch (error) {
+        currentSaveStatus.textContent = "COULD NOT READ CURRENT BOOK FROM THIS BROWSER.";
+      }
+      function message(text, type) {
+        feedback.textContent = text;
+        feedback.className = "book-feedback " + type;
+      }
+
+      function renderCurrentBookStatus() {
+        const hasBook = Boolean(currentBook.title.trim());
+        currentStatus.textContent = hasBook ? "IN PROGRESS" : "NO ACTIVE BOOK";
+        currentTitleToggle.textContent = hasBook ? currentBook.title : "+ ADD CURRENT BOOK";
+        currentTitleToggle.disabled = false;
+        currentTitleToggle.setAttribute("aria-label", hasBook ? "Open notes for " + currentBook.title : "Add a current book");
+      }
+      function saveCurrentBook() {
+        try {
+          localStorage.setItem(currentKey, JSON.stringify(currentBook));
+          currentSaveStatus.textContent = "SAVED AUTOMATICALLY";
+          renderCurrentBookStatus();
+          return true;
+        } catch (error) {
+          currentSaveStatus.textContent = "SAVE FAILED — BROWSER STORAGE UNAVAILABLE.";
+          console.error("Current book save failed:", error);
+          return false;
+        }
+      }
+
+      function openCurrentBookNotes() {
+        const overlay = document.createElement("div");
+        overlay.className = "book-notes-overlay";
+        const dialog = document.createElement("section");
+        dialog.className = "book-notes-dialog";
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        dialog.setAttribute("aria-label", "Current book notes");
+        const header = document.createElement("div");
+        header.className = "book-notes-dialog-head";
+        const heading = document.createElement("div");
+        const kicker = document.createElement("div");
+        kicker.className = "book-notes-dialog-kicker";
+        kicker.textContent = "Currently reading / personal knowledge";
+        const title = document.createElement("input");
+        title.className = "book-notes-dialog-title current-book-dialog-title";
+        title.type = "text";
+        title.maxLength = 160;
+        title.value = currentBook.title || "";
+        title.placeholder = "Enter book title";
+        title.setAttribute("aria-label", "Current book title");
+        heading.append(kicker, title);
+        const close = document.createElement("button");
+        close.className = "book-notes-close";
+        close.type = "button";
+        close.textContent = "CLOSE  ✕";
+        header.append(heading, close);
+        const editor = document.createElement("textarea");
+        editor.value = currentBook.notes || "";
+        editor.placeholder = "Capture your notes, highlights, key ideas, and takeaways...";
+        editor.setAttribute("aria-label", "Notes for " + (currentBook.title || "your current book"));
+        title.addEventListener("input", () => {
+          currentBook.title = title.value;
+          title.setCustomValidity("");
+          title.setAttribute("aria-label", "Current book title");
+          editor.setAttribute("aria-label", "Notes for " + (currentBook.title || "your current book"));
+          saveCurrentBook();
+        });
+        const footer = document.createElement("div");
+        footer.className = "book-notes-dialog-foot";
+        const status = document.createElement("span");
+        status.textContent = "SAVES AUTOMATICALLY";
+        const countText = document.createElement("span");
+        countText.textContent = editor.value.length + " CHARACTERS";
+        footer.append(status, countText);
+        dialog.append(header, editor, footer);
+        overlay.append(dialog);
+        document.body.append(overlay);
+        const closeModal = () => {
+          currentBook.title = title.value.trim();
+          saveCurrentBook();
+          overlay.classList.remove("open");
+          document.removeEventListener("keydown", onKeyDown);
+          window.setTimeout(() => overlay.remove(), 240);
+          renderCurrentBookStatus();
+        };
+        const onKeyDown = event => { if (event.key === "Escape") closeModal(); };
+        editor.addEventListener("input", () => {
+          currentBook.notes = editor.value;
+          countText.textContent = editor.value.length + " CHARACTERS";
+          status.textContent = saveCurrentBook() ? "SAVED" : "SAVE FAILED";
+        });
+        close.addEventListener("click", closeModal);
+        overlay.addEventListener("click", event => { if (event.target === overlay) closeModal(); });
+        document.addEventListener("keydown", onKeyDown);
+        requestAnimationFrame(() => { overlay.classList.add("open"); (currentBook.title.trim() ? editor : title).focus(); });
+      }
+      currentTitleToggle.addEventListener("click", openCurrentBookNotes);
+      renderCurrentBookStatus();
+
+      function openBookNotes(book) {
+        const overlay = document.createElement("div");
+        overlay.className = "book-notes-overlay";
+        const dialog = document.createElement("section");
+        dialog.className = "book-notes-dialog";
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        dialog.setAttribute("aria-label", "Notes for " + book.title);
+        const header = document.createElement("div");
+        header.className = "book-notes-dialog-head";
+        const heading = document.createElement("div");
+        const kicker = document.createElement("div");
+        kicker.className = "book-notes-dialog-kicker";
+        kicker.textContent = "Reading notes / personal knowledge";
+        const title = document.createElement("h2");
+        title.className = "book-notes-dialog-title";
+        title.textContent = book.title;
+        heading.append(kicker, title);
+        const close = document.createElement("button");
+        close.className = "book-notes-close";
+        close.type = "button";
+        close.textContent = "CLOSE  ✕";
+        header.append(heading, close);
+        const editor = document.createElement("textarea");
+        editor.value = book.notes || "";
+        editor.placeholder = "Capture your notes, highlights, key ideas, and takeaways...";
+        editor.setAttribute("aria-label", "Expanded notes for " + book.title);
+        const footer = document.createElement("div");
+        footer.className = "book-notes-dialog-foot";
+        const status = document.createElement("span");
+        status.textContent = "SAVES AUTOMATICALLY";
+        const countText = document.createElement("span");
+        countText.textContent = editor.value.length + " CHARACTERS";
+        footer.append(status, countText);
+        dialog.append(header, editor, footer);
+        overlay.append(dialog);
+        document.body.append(overlay);
+        const closeModal = () => {
+          overlay.classList.remove("open");
+          document.removeEventListener("keydown", onKeyDown);
+          window.setTimeout(() => overlay.remove(), 240);
+        };
+        const onKeyDown = event => { if (event.key === "Escape") closeModal(); };
+        editor.addEventListener("input", () => {
+          book.notes = editor.value;
+          countText.textContent = editor.value.length + " CHARACTERS";
+          status.textContent = persist() ? "SAVED" : "SAVE FAILED";
+        });
+        close.addEventListener("click", closeModal);
+        overlay.addEventListener("click", event => { if (event.target === overlay) closeModal(); });
+        document.addEventListener("keydown", onKeyDown);
+        requestAnimationFrame(() => { overlay.classList.add("open"); editor.focus(); });
+      }
+
+      function render() {
+        list.replaceChildren();
+        books.sort((a,b) => (b.sortDate || "").localeCompare(a.sortDate || "") || b.id.localeCompare(a.id));
+        count.textContent = books.length + (books.length === 1 ? " BOOK" : " BOOKS");
+        if (!books.length) {
+          const empty = document.createElement("div");
+          empty.className = "book-empty";
+          empty.textContent = "Your completed reading will be recorded here.";
+          list.append(empty);
+          return;
+        }
+        books.forEach(book => {
+          if (typeof book.notes !== "string") book.notes = "";
+          const row = document.createElement("div");
+          row.className = "book-entry";
+          const head = document.createElement("div");
+          head.className = "book-entry-head";
+          const name = document.createElement("button");
+          name.className = "book-title-toggle";
+          name.type = "button";
+          name.textContent = book.title;
+          name.setAttribute("aria-expanded", "false");
+          name.setAttribute("aria-label", "Expand notes for " + book.title);
+          const score = document.createElement("input");
+          score.className = "book-rating-input";
+          score.type = "number";
+          score.min = "1";
+          score.max = "10";
+          score.step = "1";
+          score.value = book.rating == null ? "" : String(book.rating);
+          score.placeholder = "— / 10";
+          score.setAttribute("aria-label", "Rating for " + book.title);
+          score.addEventListener("change", () => {
+            const n = Number(score.value);
+            if (!Number.isInteger(n) || n < 1 || n > 10) {
+              message("RATING MUST BE A WHOLE NUMBER FROM 1 TO 10.", "error");
+              score.value = book.rating == null ? "" : String(book.rating);
+              return;
+            }
+            book.rating = n;
+            persist();
+          });
+          const notesWrap = document.createElement("div");
+          notesWrap.className = "book-notes";
+          const notes = document.createElement("textarea");
+          notes.value = book.notes;
+          notes.placeholder = "Your notes, highlights, takeaways, and thoughts about this book...";
+          notes.setAttribute("aria-label", "Notes for " + book.title);
+          const notesStatus = document.createElement("div");
+          notesStatus.className = "book-notes-status";
+          notesStatus.textContent = "NOTES SAVE AUTOMATICALLY";
+          notes.addEventListener("input", () => {
+            book.notes = notes.value;
+            if (persist()) {
+              notesStatus.textContent = "SAVED";
+            } else {
+              notesStatus.textContent = "SAVE FAILED";
+            }
+          });
+          notesWrap.append(notes, notesStatus);
+          name.addEventListener("click", () => {
+            openBookNotes(book);
+            name.setAttribute("aria-expanded", "true");
+          });
+          head.append(name, score);
+          row.append(head, notesWrap);
+          list.append(row);
+        });
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(key, JSON.stringify(books));
+          return true;
+        } catch (error) {
+          console.error("Completed Books save failed:", error);
+          message("SAVE FAILED — BROWSER STORAGE IS NOT AVAILABLE.", "error");
+          return false;
+        }
+      }
+
+      function completeCurrentBook() {
+        const title = currentBook.title.trim();
+        if (!title) {
+          currentSaveStatus.textContent = "ADD A BOOK TITLE BEFORE COMPLETING.";
+          return;
+        }
+        if (!saveCurrentBook()) return;
+        const book = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2,8),
+          title,
+          rating: null,
+          sortDate: new Date().toISOString(),
+          notes: currentBook.notes
+        };
+        books.push(book);
+        if (!persist()) {
+          books = books.filter(item => item.id !== book.id);
+          return;
+        }
+        currentBook = { title:"", notes:"" };
+        try {
+          localStorage.setItem(currentKey, JSON.stringify(currentBook));
+        } catch (error) {
+          console.error("Could not clear completed current book:", error);
+          currentSaveStatus.textContent = "COMPLETED, BUT CURRENT BOOK COULD NOT BE CLEARED.";
+        }
+        renderCurrentBookStatus();
+        render();
+        currentSaveStatus.textContent = "BOOK COMPLETED — NOTES TRANSFERRED.";
+      }
+      completeCurrentButton.addEventListener("click", completeCurrentBook);
+      renderCurrentBookStatus();
+
+      function addBook(event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        const title = titleInput.value.trim();
+        const rawRating = ratingInput.value.trim();
+        const rating = Number(rawRating);
+        if (!title) {
+          message("ENTER A BOOK TITLE.", "error");
+          titleInput.focus();
+          return;
+        }
+        if (!rawRating || !Number.isInteger(rating) || rating < 1 || rating > 10) {
+          message("ENTER A WHOLE-NUMBER RATING FROM 1 TO 10.", "error");
+          ratingInput.focus();
+          return;
+        }
+        const book = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2,8),
+          title,
+          rating,
+          sortDate: new Date().toISOString()
+        };
+        books.push(book);
+        if (!persist()) {
+          books = books.filter(item => item.id !== book.id);
+          return;
+        }
+        render();
+        titleInput.value = "";
+        ratingInput.value = "";
+        message("BOOK ADDED: " + title + " · " + rating + "/10", "success");
+        titleInput.focus();
+      }
+
+      addButton.addEventListener("click", addBook, true);
+      [titleInput, ratingInput].forEach(input => input.addEventListener("keydown", event => {
+        if (event.key === "Enter") addBook(event);
+      }));
+      render();
+    })();
+  </script>
+</body>
+</html>
