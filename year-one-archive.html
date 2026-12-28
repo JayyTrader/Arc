@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Year One — Historical Record</title>
+<style>
+:root{color-scheme:dark;--bg:#080d12;--panel:#101922;--line:#243746;--muted:#91a5b4;--text:#e7f2f8;--cyan:#79dfff;--amber:#e6b96b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#183144 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,sans-serif}
+main{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:46px 0 80px}.eyebrow,.meta,.section-kicker{color:var(--cyan);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(36px,7vw,68px);line-height:1.04;letter-spacing:-.04em;margin:10px 0}h2{font-size:21px;margin:0 0 8px}h3{font-size:16px;margin:0 0 8px}
+.intro{color:var(--muted);max-width:760px;margin:14px 0 26px}.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+a{color:var(--cyan);text-decoration:none}.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:26px 0}
+.stat,.section,.entry{background:linear-gradient(145deg,#111d27,#0c141c);border:1px solid var(--line);border-radius:14px}.stat{padding:16px}.stat strong{display:block;font-size:27px;color:var(--cyan);font-variant-numeric:tabular-nums}.stat span{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.section{padding:22px;margin:14px 0}.section-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}.section-note{color:var(--muted);font-size:13px}
+.entry{padding:14px 16px;margin:9px 0;background:#0b131b}.entry-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--cyan);font-weight:700}.entry p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.muted{color:var(--muted)}.pill{display:inline-block;border:1px solid #365064;border-radius:99px;padding:1px 9px;margin:2px;color:#c5d9e5;font-size:12px}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;color:var(--text);font-weight:650}summary::marker{color:var(--cyan)}.empty{color:var(--muted);padding:12px 0}.note{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b131b;border-left:2px solid var(--amber);padding:14px;margin-top:12px;border-radius:0 8px 8px 0}
+footer{color:var(--muted);font-size:12px;margin-top:36px;text-align:center}
+@media(max-width:600px){main{padding-top:28px}.section{padding:16px}}
+</style>
+</head>
+<body><main>
+<div class="topline"><span class="eyebrow">ARC SYSTEM · CHAPTER 01</span><a href="index.html">← Systems home</a></div>
+<h1>Year One</h1><div class="eyebrow">Historical Record · Read Only</div>
+<p class="intro">A complete record of the work, entries, milestones, and outcomes recorded during Year One. This archive reads the original Year One records directly and does not modify them.</p>
+<div class="summary" id="summary"></div>
+<div id="archive"></div>
+<footer>YEAR ONE · PRESERVED HISTORY · READ ONLY</footer>
+</main>
+<script>
+(() => {
+"use strict";
+const KEYS={tasks:"winterArcDailyTasksV1",campaign:"winterArcCampaignV1",ladder:"winterArcFinancialFreedomLadderV1",ideas:"winterArcScratchpadV1",books:"winterArcCompletedBooksV1",current:"winterArcCurrentBookV1"};
+const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}};
+const tasks=read(KEYS.tasks,{})||{}, campaign=read(KEYS.campaign,{})||{}, ladder=read(KEYS.ladder,{})||{}, books=read(KEYS.books,[])||[], current=read(KEYS.current,{title:"",notes:""})||{};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label=s=>String(s).replace(/([A-Z])/g," $1").replace(/[_-]/g," ").replace(/^./,c=>c.toUpperCase());
+const dateKeys=Object.keys(tasks).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+const completedTasks=dateKeys.reduce((n,d)=>n+Object.values(tasks[d]?.completed||{}).filter(Boolean).length+(tasks[d]?.sideTasks||[]).filter(x=>x.completed).length,0);
+const weights=dateKeys.filter(d=>Number(tasks[d]?.weight)>0);
+const ratings=dateKeys.filter(d=>Number.isInteger(Number(tasks[d]?.rating))&&Number(tasks[d]?.rating)>=1&&Number(tasks[d]?.rating)<=10);
+const doneMilestones=Object.values(campaign.sectors||{}).flatMap(s=>s.goals||[]).reduce((n,g)=>n+Object.values(g.completed||{}).filter(Boolean).length,0);
+const ladderDone=Object.values(ladder).filter(Boolean).length;
+const stats=[["Recorded days",dateKeys.length],["Tasks completed",completedTasks],["Weigh-ins",weights.length],["Daily ratings",ratings.length],["Campaign milestones",doneMilestones],["Ladder steps",ladderDone]];
+document.getElementById("summary").innerHTML=stats.map(([k,v])=>'<div class="stat"><strong>'+v+'</strong><span>'+k+'</span></div>').join("");
+const section=(title,desc,body)=>'<section class="section"><div class="section-head"><h2>'+title+'</h2><span class="section-note">'+desc+'</span></div>'+body+'</section>';
+const empty=' <div class="empty">No records were saved in this section.</div>';
+const row=(head,body)=>'<div class="entry"><div class="entry-head">'+head+'</div>'+body+'</div>';
+const value=(v)=>typeof v==="object"&&v!==null?'<pre>'+esc(JSON.stringify(v,null,2))+'</pre>':esc(v);
+let out="";
+out+=section("Daily Execution","Every dated entry, completed task, and saved input",dateKeys.length?dateKeys.slice().reverse().map(date=>{
+ const r=tasks[date]||{}, bits=[];
+ const completed=Object.entries(r.completed||{}).filter(([,v])=>Boolean(v)).map(([k])=>label(k));
+ if(completed.length)bits.push(row("Completed daily tasks",'<p>'+completed.map(esc).join(" · ")+'</p>'));
+ if(r.investing)bits.push(row("Investing priority",'<p>'+esc(r.investing)+'</p>'));
+ if(Array.isArray(r.sideTasks)&&r.sideTasks.length)bits.push(row("One-time side tasks",r.sideTasks.map(t=>row(esc(t.name||"Side task"),'<p>'+(t.completed?"Completed":"Not completed")+'</p>')).join("")));
+ if(r.weight)bits.push(row("Morning weight",'<p>'+esc(r.weight)+' lb</p>'));
+ if(r.rating!==undefined&&r.rating!==null&&r.rating!=="")bits.push(row("Daily performance rating",'<p>'+esc(r.rating)+'/10</p>'));
+ const known=new Set(["completed","investing","sideTasks","weight","rating","logs","logged","nutritionFollowed","workoutDone","workouts","notes"]);
+ for(const [k,v] of Object.entries(r))if(!known.has(k)&&v!==""&&v!==null&&v!==undefined)bits.push(row(esc(label(k)),'<p>'+value(v)+'</p>'));
+ if(r.nutritionFollowed!==undefined)bits.push(row("Nutrition",'<p>'+(r.nutritionFollowed?"Followed":"Not followed")+'</p>'));
+ if(r.workoutDone!==undefined||r.workouts!==undefined)bits.push(row("Training / workout",'<p>'+value(r.workouts??r.workoutDone)+'</p>'));
+ if(r.notes)bits.push(row("Daily notes",'<p>'+esc(r.notes)+'</p>'));
+ if(Array.isArray(r.logs)&&r.logs.length)bits.push('<details><summary>Archived day snapshots ('+r.logs.length+')</summary>'+r.logs.map((log,i)=>row("Snapshot "+(i+1)+" · "+esc(log.loggedAt||""),'<p>'+esc(JSON.stringify(log,null,2))+'</p>')).join("")+'</details>');
+ return '<details><summary>'+date+' · '+completed.length+' completed task(s)'+(r.logged?' · day archived':'')+'</summary>'+(bits.join("")||empty)+'</details>';
+}).join(""):empty);
+const sectors=campaign.sectors||{};
+const sectorHtml=Object.entries(sectors).map(([key,s])=>'<details><summary>'+esc(s.title||label(key))+'</summary>'+((s.goals||[]).map(g=>'<div class="entry"><div class="entry-head">'+esc(g.title||g.id||"Goal")+'</div><p>'+esc(g.description||"")+'</p>'+((g.milestones||[]).map(m=>'<span class="pill">'+(g.completed?.[m]?"✓ ":"○ ")+esc(m)+'</span>').join(""))+'</div>').join("")||empty)+'</details>').join("");
+out+=section("Campaign","Physical and financial goals, including each milestone",sectorHtml||empty);
+out+=section("Financial Freedom Ladder","Every recorded step",Object.entries(ladder).length?Object.entries(ladder).map(([k,v])=>row(esc(k),'<p>'+(v?"Completed":"Not completed")+'</p>')).join(""):empty);
+out+=section("Reading Library","Completed books, ratings, and individual notes",Array.isArray(books)&&books.length?books.map(b=>row(esc(b.title)+(b.rating?" · "+esc(b.rating)+"/10":""),'<p class="muted">'+esc(b.sortDate||b.date||"")+'</p>'+(b.notes?'<div class="note">'+esc(b.notes)+'</div>':'<p class="muted">No note saved.</p>'))).join(""):empty);
+out+=section("Currently Reading","Book in progress and its notes",current.title?row(esc(current.title),'<div class="note">'+esc(current.notes||"No notes saved.")+'</div>'):empty);
+const ideas=localStorage.getItem(KEYS.ideas)||"";
+out+=section("Idea Pad","Full saved text",ideas?'<div class="note">'+esc(ideas)+'</div>':empty);
+document.getElementById("archive").innerHTML=out;
+})();
+</script></body></html>
