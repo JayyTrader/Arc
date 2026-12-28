@@ -1533,6 +1533,12 @@
             <span class="home-card-description">Discipline · Consistency · Progress</span>
             <span class="home-card-open">Open Year One&nbsp; →</span>
           </button>
+          <button class="home-arc-card" id="openYearTwo" type="button">
+            <span class="home-card-index">CHAPTER / 02</span>
+            <span class="home-card-title">Year Two</span>
+            <span class="home-card-description">Discipline · Consistency · Progress</span>
+            <span class="home-card-open">Open Year Two&nbsp; →</span>
+          </button>
         </div>
       </section>
       <footer class="home-footer">ARC SYSTEM · ALL SYSTEMS IN ONE PLACE</footer>
@@ -1725,6 +1731,9 @@
       }, 1100);
     }
     openWinterArcButton.addEventListener("click", initializeWinterArc);
+    document.getElementById("openYearTwo").addEventListener("click", () => {
+      window.location.href = "year-two.html";
+    });
     const toggleArcsButton = document.getElementById("toggleArcs");
     toggleArcsButton.addEventListener("click", () => {
       const collapsed = document.body.classList.toggle("arcs-collapsed");
