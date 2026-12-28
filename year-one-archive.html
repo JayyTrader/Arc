@@ -29,6 +29,14 @@ footer{color:var(--muted);font-size:12px;margin-top:36px;text-align:center}
 <script>
 (() => {
 "use strict";
+const easternParts = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+const easternPart = type => easternParts.find(item=>item.type===type).value;
+const easternToday = easternPart("year")+"-"+easternPart("month")+"-"+easternPart("day");
+if (easternToday < "2027-01-01") {
+ document.getElementById("archive").innerHTML = '<section class="section"><h2>Year One remains active</h2><p class="section-note">The historical archive unlocks January 1, 2027 at 12:00 AM Eastern Time.</p></section>';
+ document.getElementById("summary").innerHTML = "";
+ return;
+}
 const KEYS={tasks:"winterArcDailyTasksV1",campaign:"winterArcCampaignV1",ladder:"winterArcFinancialFreedomLadderV1",ideas:"winterArcScratchpadV1",books:"winterArcCompletedBooksV1",current:"winterArcCurrentBookV1"};
 const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}};
 const tasks=read(KEYS.tasks,{})||{}, campaign=read(KEYS.campaign,{})||{}, ladder=read(KEYS.ladder,{})||{}, books=read(KEYS.books,[])||[], current=read(KEYS.current,{title:"",notes:""})||{};
