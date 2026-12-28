@@ -1528,10 +1528,10 @@
         <p class="home-intro">Select a chapter to enter its dedicated system.</p>
         <div class="home-arc-grid" id="homeArcGrid">
           <button class="home-arc-card" id="openWinterArc" type="button">
-            <span class="home-card-index">CHAPTER / 02</span>
-            <span class="home-card-title">Year Two</span>
+            <span class="home-card-index">CHAPTER / 01</span>
+            <span class="home-card-title">Year One</span>
             <span class="home-card-description">Discipline · Consistency · Progress</span>
-            <span class="home-card-open">Open Year Two&nbsp; →</span>
+            <span class="home-card-open">Open Year One&nbsp; →</span>
           </button>
           <button class="home-arc-card" id="openYearTwo" type="button">
             <span class="home-card-index">CHAPTER / 02</span>
@@ -1783,7 +1783,7 @@
     // Shared Arc performance registry. Each Arc registers its own daily-record source.
     // Pool underlying observations across Arcs; never average already-averaged Arc scores.
     const ARC_GLOBAL_SOURCES = [
-      { id:"winter-arc", storageKey:"yearTwoDailyTasksV1", trainingStart:"2026-11-12", trainingWeekdays:[0,4] }
+      { id:"winter-arc", storageKey:"yearTwoDailyTasksV1", trainingStart:"2027-01-01", trainingWeekdays:[0,4] }
     ];
     function readArcGlobalRecords() {
       return ARC_GLOBAL_SOURCES.map(source => {
