@@ -1546,11 +1546,11 @@
             <span class="home-card-description">Foundation · Discipline · Execution</span>
             <span class="home-card-open">Enter Chapter&nbsp; <b>↗</b></span>
           </button>
-          <a class="home-arc-card chapter-locked" id="openYearTwo" role="link" aria-disabled="true" tabindex="-1">
-            <span class="home-card-index">CHAPTER / 02 <i>LOCKED</i></span>
+          <a class="home-arc-card chapter-unlocked" id="openYearTwo" href="./year-two.html">
+            <span class="home-card-index">CHAPTER / 02 <i>UNLOCKED</i></span>
             <span class="home-card-title">Year Two</span>
             <span class="home-card-description">Expansion · Precision · Momentum</span>
-            <span class="home-card-open">Access restricted&nbsp; <b>◇</b></span>
+            <span class="home-card-open">Enter Chapter&nbsp; <b>↗</b></span>
           </a>
           <button class="home-arc-card chapter-preview" id="yearThreePreview" type="button" disabled aria-disabled="true">
             <span class="home-card-index">CHAPTER / 03 <i>PREVIEW</i></span>
@@ -1759,23 +1759,6 @@
     function isYearOneArchiveActive() {
       return getEasternCalendarDate() >= "2027-01-01";
     }
-    const openYearTwoButton = document.getElementById("openYearTwo");
-    function syncYearTwoAccess() {
-      if (!openYearTwoButton || getEasternCalendarDate() < "2027-01-01") return;
-      openYearTwoButton.href = new URL("year-two.html", window.location.href).href;
-      openYearTwoButton.setAttribute("aria-disabled", "false");
-      openYearTwoButton.removeAttribute("tabindex");
-      openYearTwoButton.classList.remove("chapter-locked");
-      openYearTwoButton.classList.add("chapter-unlocked");
-      const status = openYearTwoButton.querySelector(".home-card-index i");
-      const action = openYearTwoButton.querySelector(".home-card-open");
-      if (status) status.textContent = "UNLOCKED";
-      if (action) action.innerHTML = "Enter Chapter&nbsp; <b>↗</b>";
-    }
-    syncYearTwoAccess();
-    window.setInterval(syncYearTwoAccess, 30000);
-    document.addEventListener("visibilitychange", syncYearTwoAccess);
-    window.addEventListener("pageshow", syncYearTwoAccess);
     openWinterArcButton.addEventListener("click", () => {
       if (isYearOneArchiveActive()) {
         window.location.href = "year-one-archive.html";
