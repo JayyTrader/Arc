@@ -1739,7 +1739,8 @@
 
     const openWinterArcButton = document.getElementById("openWinterArc");
     function initializeWinterArc() {
-      // Hide the Systems home, run the boot sequence, and enter the dashboard directly.
+      // Year Two is its own destination. Skip the duplicate chapter-selection screen
+      // and reveal the dedicated dashboard as soon as this page loads.
       document.body.classList.add("arc-selected", "initializing", "entered");
       history.replaceState(null, "", "#dashboard");
       updateDocumentTitle();
@@ -1747,11 +1748,8 @@
         document.body.classList.remove("initializing");
       }, 1100);
     }
+    initializeWinterArc();
     openWinterArcButton.addEventListener("click", () => { window.location.href = "index.html"; });
-    document.getElementById("openYearTwo").addEventListener("click", initializeWinterArc);
-    document.getElementById("openYearTwo").addEventListener("click", () => {
-      window.location.href = "year-two.html";
-    });
     const toggleArcsButton = document.getElementById("toggleArcs");
     toggleArcsButton.addEventListener("click", () => {
       const collapsed = document.body.classList.toggle("arcs-collapsed");
