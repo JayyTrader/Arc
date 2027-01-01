@@ -866,6 +866,8 @@
       align-items:center; gap:30px; min-height:104px; border-bottom:1px solid rgba(190,216,237,.13);
     }
     .arc-brand { display:flex; align-items:center; gap:20px; }
+    .arc-home-link { margin-left:clamp(14px,3vw,34px); padding:9px 12px; border:1px solid rgba(169,215,255,.22); color:#9bbbd0; text-decoration:none; font:8px "IBM Plex Mono",monospace; letter-spacing:.14em; white-space:nowrap; transition:border-color .2s ease,color .2s ease,background .2s ease; }
+    .arc-home-link:hover,.arc-home-link:focus-visible { outline:none; border-color:rgba(169,215,255,.65); color:#e4f3ff; background:rgba(70,115,155,.12); }
     .arc-mark { color:#bdeaff; font-size:39px; line-height:1; text-shadow:0 0 22px rgba(111,202,255,.45); }
     .arc-wordmark { color:#edf6ff; font-size:19px; letter-spacing:.38em; font-weight:500; white-space:nowrap; }
     .arc-submark { margin-top:7px; color:#8197aa; font:9px "IBM Plex Mono",monospace; letter-spacing:.32em; }
@@ -1571,7 +1573,7 @@
   <main class="dashboard" id="dashboard" aria-label="Year Two dashboard">
     <section class="command-center">
       <header class="arc-header">
-        <div class="arc-brand"><span class="arc-mark" aria-hidden="true">△</span><div><div class="arc-wordmark">YEAR TWO</div><div class="arc-submark">THE CAMPAIGN <span class="arc-start-date">· BEGAN 01-01-27</span></div></div></div>
+        <div class="arc-brand"><span class="arc-mark" aria-hidden="true">△</span><div><div class="arc-wordmark">YEAR TWO</div><div class="arc-submark">THE CAMPAIGN <span class="arc-start-date">· BEGAN 01-01-27</span></div></div><a class="arc-home-link" href="./index.html">← HOME</a></div>
         <div class="arc-header-motto">DISCIPLINE BUILDS<br/>FREEDOM</div>
         <div class="performance-strip" aria-label="Weekly adherence and performance averages">
           <div class="ticker-track">
