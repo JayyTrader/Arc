@@ -1473,6 +1473,8 @@
     .home-arc-card:not(:disabled):hover,.home-arc-card:not(:disabled):focus-visible { outline:none; border-color:rgba(169,215,255,.75); filter:brightness(1.15); transform:translateY(-5px); box-shadow:0 24px 58px rgba(0,0,0,.34),0 0 28px rgba(90,174,220,.10); }
     .home-arc-card:disabled { cursor:not-allowed; filter:saturate(.58); }
     .chapter-locked { background-image:linear-gradient(180deg,rgba(3,7,11,.30),rgba(3,7,11,.90)),url("./Stormy%20Monochrome%20Mountain%20Peaks.png"); background-position:center 58%; }
+    .chapter-unlocked { background-image:linear-gradient(180deg,rgba(3,7,11,.22),rgba(3,7,11,.78)),url("./Stormy%20Monochrome%20Mountain%20Peaks.png"); background-position:center 58%; border-color:rgba(126,205,239,.38); }
+    .chapter-unlocked .home-card-index i,.chapter-unlocked .home-card-open { color:#8edcff; }
     .chapter-preview { background-image:linear-gradient(180deg,rgba(3,7,11,.38),rgba(3,7,11,.94)),url("./Lone%20Pawn%20at%20Sunset.png"); background-position:center; }
     .chapter-locked::before,.chapter-preview::before { background:linear-gradient(135deg,rgba(139,158,174,.10),transparent 65%); }
     .home-card-index { color:#9ab0c2; font:9px "IBM Plex Mono",monospace; letter-spacing:.18em; }
@@ -1747,14 +1749,37 @@
         document.body.classList.remove("initializing");
       }, 1100);
     }
-    function isYearOneArchiveActive() {
+    function getEasternCalendarDate() {
       const parts = new Intl.DateTimeFormat("en-US", {
         timeZone:"America/New_York", year:"numeric", month:"2-digit", day:"2-digit"
       }).formatToParts(new Date());
       const part = type => parts.find(item => item.type === type).value;
-      const easternDate = part("year") + "-" + part("month") + "-" + part("day");
-      return easternDate >= "2027-01-01";
+      return part("year") + "-" + part("month") + "-" + part("day");
     }
+    function isYearOneArchiveActive() {
+      return getEasternCalendarDate() >= "2027-01-01";
+    }
+    const openYearTwoButton = document.getElementById("openYearTwo");
+    function syncYearTwoAccess() {
+      if (!openYearTwoButton || getEasternCalendarDate() < "2027-01-01") return;
+      openYearTwoButton.disabled = false;
+      openYearTwoButton.setAttribute("aria-disabled", "false");
+      openYearTwoButton.classList.remove("chapter-locked");
+      openYearTwoButton.classList.add("chapter-unlocked");
+      const status = openYearTwoButton.querySelector(".home-card-index i");
+      const action = openYearTwoButton.querySelector(".home-card-open");
+      if (status) status.textContent = "UNLOCKED";
+      if (action) action.innerHTML = "Enter Chapter&nbsp; <b>↗</b>";
+    }
+    syncYearTwoAccess();
+    window.setInterval(syncYearTwoAccess, 30000);
+    document.addEventListener("visibilitychange", syncYearTwoAccess);
+    window.addEventListener("pageshow", syncYearTwoAccess);
+    openYearTwoButton.addEventListener("click", () => {
+      if (getEasternCalendarDate() >= "2027-01-01") {
+        window.location.href = "year-two.html";
+      }
+    });
     openWinterArcButton.addEventListener("click", () => {
       if (isYearOneArchiveActive()) {
         window.location.href = "year-one-archive.html";
